@@ -1,6 +1,7 @@
 import { storePromise, euro, esc, byOrder } from "./store.js";
 import { CATEGORIES, TAGS, ALLERGENES } from "./seed.js";
 import { iconFor } from "./icons.js";
+import { renderMachine, ficheCasier } from "./machine.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -132,15 +133,21 @@ function renderCarte(items, animate = false) {
   }
 }
 
-function renderDistrib(items) {
-  const list = items.filter(i => i.auDistributeur).sort((a, b) => (b.dispo !== false) - (a.dispo !== false) || byOrder(a, b));
-  $("#distribList").innerHTML = list.length ? list.map((i, k) => `
-    <li class="reveal ${i.dispo === false ? "out" : ""}" style="--d:${Math.min(k, 8) * 0.05}s">
-      <i class="dot"></i>
-      <span class="nm">${esc(i.nom)}<small>${esc(catOf(i.categorie).nom)}${i.allergenes?.length ? " · Allergènes : " + i.allergenes.map(a => ALLERGENES[a]).filter(Boolean).join(", ") : ""}</small></span>
-      <span class="pr">${i.dispo === false ? "Épuisé" : euro(i.prix)}</span>
-    </li>`).join("") : `<li><span class="nm">Le distributeur est en cours de remplissage.</span></li>`;
+function renderDistrib() {
+  $("#machine").innerHTML = renderMachine(state);
 }
+
+function ouvrirCasier(n) {
+  const bg = document.createElement("div");
+  bg.className = "zoom-bg";
+  bg.innerHTML = `<div class="zoom" role="dialog" aria-modal="true"><button class="zoom-x" aria-label="Fermer">✕</button>${ficheCasier(state, n)}
+    <div class="zoom-actions"><a class="btn btn-accent btn-block" href="${esc(state.settings.clickCollectUrl || "#jour")}" target="_blank" rel="noopener">Commander en Click & Collect</a></div></div>`;
+  const close = () => bg.remove();
+  bg.addEventListener("click", e => { if (e.target === bg || e.target.closest(".zoom-x")) close(); });
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
+  document.body.appendChild(bg);
+}
+document.addEventListener("click", e => { const c = e.target.closest("#machine [data-casier]"); if (c) ouvrirCasier(c.dataset.casier); });
 
 function renderTraiteur(list) {
   const f = [...list].sort(byOrder);
@@ -166,7 +173,7 @@ function render(s) {
   renderJour(s.items);
   renderTabs(s.items);
   renderCarte(s.items);
-  renderDistrib(s.items);
+  renderDistrib();
   renderTraiteur(s.traiteur);
   observeReveals();
   if (first) setupScroll();

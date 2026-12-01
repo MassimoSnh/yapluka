@@ -3,6 +3,7 @@ import { CATEGORIES, TAGS, ALLERGENES, CARTE_CATS, REGIMES } from "./seed.js";
 import { RECETTES, SAISONS, saisonActuelle, proposerSemaine } from "./recettes.js";
 import { iconFor } from "./icons.js";
 import { loadMarche, trouverRef, carteMarche } from "./marche.js";
+import { renderMachine, ficheCasier, platDuCasier, estVendu } from "./machine.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -112,9 +113,7 @@ function renderAll() {
   renderCarte();
 
   // Distributeur
-  const dist = S.items.filter(i => i.auDistributeur).sort(byOrder);
-  $("#distribList").innerHTML = dist.length ? dist.map(i => row(i, it => `<button class="state-btn" data-toggle="${it.id}">${it.dispo === false ? "✕ Épuisé" : "✓ Disponible"}</button>`)).join("")
-    : `<li class="empty">Rien au distributeur pour l'instant.</li>`;
+  renderMachineAdmin();
 
   // Traiteur
   $("#formuleList").innerHTML = [...S.traiteur].sort(byOrder).map(f => `
@@ -366,6 +365,52 @@ function openPicker(kind) {
 }
 $("#pickJour").onclick = () => openPicker("jour");
 $("#pickDistrib").onclick = () => openPicker("distrib");
+
+/* ───────── Distributeur vu de face ───────── */
+let pinceau = null;
+function renderMachineAdmin() {
+  const dist = S.items.filter(i => i.auDistributeur).sort(byOrder);
+  $("#pinceaux").innerHTML = dist.map(i => `<button class="chip ${pinceau === i.id ? "on" : ""}" data-pinceau="${i.id}">${esc(i.nom)}</button>`).join("")
+    + `<button class="chip ${pinceau === "__vide" ? "on" : ""}" data-pinceau="__vide">🧽 Vider</button>`;
+  const nomP = pinceau === "__vide" ? "vider les casiers" : pinceau ? `mettre « ${esc(S.items.find(i => i.id === pinceau)?.nom || "")} »` : "";
+  $("#pinceauHint").innerHTML = pinceau ? `✋ Touche les casiers pour <b>${nomP}</b>. <a href="#" id="stopPinceau">Terminé</a>` : `Touche un casier pour voir le plat, le marquer <b>vendu</b> ou le vider.`;
+  $("#machineAdmin").innerHTML = renderMachine(S, { admin: true, pinceau });
+}
+const casiers = () => ({ ...(S.settings.casiers || {}) });
+function setCasier(n, val, msg) {
+  const cs = casiers(); cs[n] = { ...(cs[n] || {}), ...val, maj: Date.now() };
+  run(() => store.saveSettings({ casiers: cs, majDistributeur: Date.now() }), msg);
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-pinceau]");
+  if (p) { pinceau = pinceau === p.dataset.pinceau ? null : p.dataset.pinceau; renderMachineAdmin(); return; }
+  if (e.target.id === "stopPinceau") { e.preventDefault(); pinceau = null; renderMachineAdmin(); return; }
+  const c = e.target.closest("#machineAdmin [data-casier]"); if (!c) return;
+  const n = c.dataset.casier;
+  if (pinceau === "__vide") return setCasier(n, { item: "", vendu: false }, `Casier ${n} vidé`);
+  if (pinceau) return setCasier(n, { item: pinceau, vendu: false }, `Casier ${n} rempli ✓`);
+  ouvrirCasierAdmin(n);
+});
+function ouvrirCasierAdmin(n) {
+  const p = platDuCasier(S, n), vendu = estVendu(S, n);
+  const dist = S.items.filter(i => i.auDistributeur).sort(byOrder);
+  openSheet(`${ficheCasier(S, n)}
+    <div class="sheet-actions" style="margin-top:6px">
+      ${p ? `<button class="btn primary big" id="cVendu">${vendu ? "✓ Il est de nouveau dispo" : "✕ Il est vendu"}</button>` : ""}
+      <label style="grid-column:1/-1">${p ? "Changer de plat" : "Mettre un plat dans ce casier"}
+        <select class="field" id="cPlat"><option value="">— choisir —</option>${dist.map(i => `<option value="${i.id}" ${p && p.id === i.id ? "selected" : ""}>${esc(i.nom)}</option>`).join("")}</select></label>
+      ${p ? `<button class="btn soft" id="cVider" style="grid-column:1/-1">🧽 Vider ce casier</button>` : ""}
+    </div>`);
+  $("#cVendu") && ($("#cVendu").onclick = () => { closeSheet(); setCasier(n, { vendu: !vendu }, vendu ? "De nouveau disponible ✓" : `Casier ${n} vendu`); });
+  $("#cPlat").onchange = e => { if (!e.target.value) return; closeSheet(); setCasier(n, { item: e.target.value, vendu: false }, `Casier ${n} rempli ✓`); };
+  $("#cVider") && ($("#cVider").onclick = () => { closeSheet(); setCasier(n, { item: "", vendu: false }, `Casier ${n} vidé`); });
+}
+$("#toutRempli").onclick = () => {
+  const cs = casiers(); Object.keys(cs).forEach(k => cs[k] = { ...cs[k], vendu: false });
+  run(() => store.saveSettings({ casiers: cs, majDistributeur: Date.now() }), "Tout est rempli ✓");
+};
+// Fonction prévue pour la lecture automatique des ventes (mail du distributeur) : casierVendu(8)
+window.casierVendu = (n) => setCasier(String(n), { vendu: true }, `Casier ${n} vendu`);
 $("#fab").onclick = () => openItem(null);
 
 function openFormule(f) {

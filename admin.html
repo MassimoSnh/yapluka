@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/machine.css">
 </head>
 <body>
 
@@ -93,9 +94,17 @@
 
     <!-- DISTRIBUTEUR -->
     <section class="view" data-view="distrib" hidden>
-      <p class="hint top-hint">Touche un produit pour le passer en <b>épuisé</b> ou <b>disponible</b>. Le site affiche l'heure de la dernière mise à jour.</p>
-      <ul class="list big-toggles" id="distribList"></ul>
-      <button class="btn soft wide" id="pickDistrib">+ Mettre un plat de la carte au distributeur</button>
+      <div class="panel remplir">
+        <p><b>Pour remplir :</b> 1. touche un plat ci-dessous &nbsp;2. touche les casiers où tu l'as mis.</p>
+        <div class="chips scroll" id="pinceaux"></div>
+      </div>
+      <p class="hint top-hint" id="pinceauHint">Touche un casier pour voir le plat, le marquer <b>vendu</b> ou le vider.</p>
+      <div id="machineAdmin"></div>
+      <div class="quick">
+        <button class="btn soft" id="toutRempli">✅ Tout est rempli</button>
+        <button class="btn soft" id="pickDistrib">＋ Autre plat</button>
+      </div>
+      <p class="hint">« Tout est rempli » remet tous les casiers en disponible, avec les mêmes plats qu'avant.</p>
     </section>
 
     <!-- TRAITEUR -->

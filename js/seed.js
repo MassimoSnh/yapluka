@@ -27,6 +27,16 @@ export const ALLERGENES = {
 
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
+// Remplissage de départ du distributeur (casier n° → plat), à refaire depuis la gestion
+const REMPLISSAGE = [
+  ["Choucroute garnie", 3], ["Endives au jambon", 3], ["Tagliatelles carbonara", 3], ["Tortellini au bœuf", 3],
+  ["Saumon sauce ciboulette", 3], ["Pavé de grenadier sauce fruits de mer", 3], ["Nouilles chinoises aux légumes sautés", 3],
+  ["Sandwich du jour", 3], ["Salade composée du jour", 2], ["Salade poulet croustillant", 2], ["Tarte aux pommes", 2],
+  ["Fondant au chocolat", 2], ["Fromage blanc, coulis de fruits rouges", 2], ["Ananas frais", 1]
+];
+const CASIERS = {};
+{ let n = 1; for (const [nom, q] of REMPLISSAGE) for (let k = 0; k < q; k++) CASIERS[n++] = { item: nom, vendu: [2, 8, 20].includes(n - 1) }; }
+
 export const DEFAULT_SETTINGS = {
   nom: "Yapluka",
   slogan: "La solution repas, faite maison.",
@@ -48,6 +58,7 @@ export const DEFAULT_SETTINGS = {
   majDistributeur: Date.now(),
   emailNotif: "yapluka.troyes@gmail.com",
   clickCollectUrl: "https://yapluka-echenilly.tastycloud.menu/",
+  casiers: CASIERS,
   societe: "SARL CEDIM — RCS Troyes",
   raisonSociale: "SARL CEDIM — Yapluka",
   siret: "",

@@ -220,3 +220,7 @@ p { margin: 0; }
 .tile.big small { color: rgba(255,255,255,.85); }
 .tile.big .ti { font-size: 44px; }
 .tbadge { position: absolute; top: 10px; right: 12px; background: var(--tomato); color: #fff; font: 700 13px var(--body); font-style: normal; min-width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; padding: 0 6px; }
+
+.remplir p { font-size: 14.5px; }
+#machineAdmin { margin: 6px -6px 0; }
+#pinceauHint a { color: var(--tomato); font-weight: 700; }

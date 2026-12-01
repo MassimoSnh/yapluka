@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/machine.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Yapluka","servesCuisine":"Française, fait maison","priceRange":"€","telephone":"+33325780286","email":"yapluka.troyes@gmail.com",
    "address":{"@type":"PostalAddress","streetAddress":"96 avenue d'Echenilly","postalCode":"10120","addressLocality":"Saint-André-les-Vergers","addressCountry":"FR"},
@@ -168,7 +169,11 @@
         <p class="maj"><i class="pulse"></i><span id="distribMaj">Mis à jour aujourd'hui</span></p>
         <p class="adresse-mini" id="distribAdresse"></p>
       </div>
-      <ul class="distrib-list" id="distribList"></ul>
+      <div class="m-wrap reveal">
+        <div id="machine"></div>
+        <div class="m-legende"><span><i style="background:#E6E8EA"></i>Disponible</span><span><i style="background:#999"></i>Vendu</span><span><i style="background:repeating-linear-gradient(135deg,#e9ebec 0 3px,#d5d7d9 3px 6px)"></i>Vide</span></div>
+        <p class="m-tip">👆 Touchez un casier pour voir le plat</p>
+      </div>
     </div>
     <div class="howto">
       <div>
