@@ -3,6 +3,8 @@
 Site vitrine + espace de gestion pour Yapluka (traiteur, plats à emporter, distributeur 24h/24) à Saint-André-les-Vergers.
 
 - `index.html` : le site public (plats du jour, carte, distributeur, traiteur + formulaire de devis, infos/horaires)
+- `traiteur.html` : la carte traiteur & week-end, les clients composent leur commande en ligne
+- `devis.html` : devis imprimable / PDF (depuis l'espace gérante)
 - `admin.html` : l'espace gérante, pensé pour le téléphone (lien discret « Espace gérante » en bas du site)
 
 ## Tester tout de suite (mode démo)
@@ -47,6 +49,10 @@ Sur le téléphone, ouvrir `/admin.html` puis **Partager → Sur l'écran d'accu
 | Changer les plats du jour        | ☀️ Aujourd'hui → « + Choisir » ou l'⭐ sur un plat      |
 | Dire qu'un plat est épuisé       | Interrupteur vert à côté du plat                        |
 | Changer un prix / une photo      | 🍽️ Carte → toucher le plat                              |
+| Voir ses commandes, faire un devis | 💼 Traiteur → « 📄 Faire le devis » → Imprimer / PDF |
+| Modifier la carte traiteur (prix / pers.) | 💼 Traiteur → Carte traiteur & week-end |
+| Envoyer la carte du week-end à un client | 💼 Traiteur → « Copier » le lien (page `traiteur.html`) |
+| Trouver des idées de plats / sa semaine | 💡 Idées → « Proposer ma semaine » |
 | Ajouter plein de plats d'un coup | « 📷 Ajouter depuis une liste » → photo de la liste, on vérifie, on valide |
 | Ajouter un plat                  | Bouton rouge ＋                                          |
 | Mettre à jour le distributeur    | 🏪 Distributeur → toucher Disponible / Épuisé           |

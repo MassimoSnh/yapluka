@@ -11,10 +11,11 @@ service cloud.firestore {
     match /site/{doc}      { allow read: if true; allow write: if estGerant(); }
     match /items/{id}      { allow read: if true; allow write: if estGerant(); }
     match /traiteur/{id}   { allow read: if true; allow write: if estGerant(); }
+    match /carte/{id}      { allow read: if true; allow write: if estGerant(); }
 
     // Les clients peuvent envoyer une demande de devis, seule la gérante peut la lire
     match /demandes/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['nom','societe','email','tel','date','personnes','formule','message','creeLe','lu'])
+      allow create: if request.resource.data.keys().hasOnly(['type','nom','societe','email','tel','date','heure','retrait','personnes','formule','message','lignes','total','creeLe','lu'])
                     && request.resource.data.nom is string && request.resource.data.nom.size() < 200
                     && request.resource.data.get('message', '').size() < 3000;
       allow read, update, delete: if estGerant();

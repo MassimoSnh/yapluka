@@ -1,5 +1,6 @@
 import { storePromise, euro, esc, byOrder } from "./store.js";
-import { CATEGORIES, TAGS, ALLERGENES } from "./seed.js";
+import { CATEGORIES, TAGS, ALLERGENES, CARTE_CATS, REGIMES } from "./seed.js";
+import { RECETTES, SAISONS, saisonActuelle, proposerSemaine } from "./recettes.js";
 import { iconFor } from "./icons.js";
 import { loadMarche, trouverRef, carteMarche } from "./marche.js";
 
@@ -15,7 +16,7 @@ let started = false;
 let MARCHE = null;
 loadMarche().then(m => MARCHE = m);
 
-const TITLES = { jour: "Aujourd'hui", carte: "La carte", distrib: "Distributeur", traiteur: "Traiteur", reglages: "Réglages" };
+const TITLES = { jour: "Aujourd'hui", carte: "La carte", distrib: "Distributeur", traiteur: "Traiteur", idees: "Idées de plats", reglages: "Réglages" };
 const cats = () => (S?.settings.categories?.length ? S.settings.categories : CATEGORIES);
 const catOf = (id) => cats().find(c => c.id === id) || { nom: "Autres", couleur: "#F4EBDD" };
 const parsePrix = (v) => Math.round(parseFloat(String(v).replace(",", ".").replace(/[^\d.]/g, "")) * 100) / 100 || 0;
@@ -50,17 +51,19 @@ $("#forgot").onclick = async () => {
   catch { $("#loginErr").textContent = "Impossible d'envoyer l'email."; }
 };
 
+const _renderAll = () => { try { renderIdees(); } catch (e) {} };
 store.onAuth(user => {
   $("#login").hidden = !!user; $("#app").hidden = !user;
   if (user && !started) {
     started = true;
-    store.subscribe(s => { S = s; renderAll(); });
+    store.subscribe(s => { S = s; renderAll(); _renderAll(); });
     store.subscribeDemandes(d => { demandes = d; renderDemandes(); });
   }
 });
 
 /* ───────── Onglets ───────── */
 $$(".tabbar button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$("#gear").onclick = () => setTab("reglages");
 function setTab(t) {
   tab = t;
   $$(".tabbar button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
@@ -85,6 +88,7 @@ function row(it, right) {
         ${it.auDistributeur ? `<span class="pill green">Distrib.</span>` : ""}
         ${it.surCarte === false ? `<span class="pill">Hors carte</span>` : ""}
         ${!Array.isArray(it.allergenes) ? `<span class="pill warn">Allergènes à renseigner</span>` : ""}
+        ${it.aVerifier ? `<span class="pill blue">Prix à vérifier</span>` : ""}
       </div>
     </div>
     <div class="r-actions">${right(it)}</div>
@@ -120,7 +124,24 @@ function renderAll() {
       <div class="r-actions"><span style="font-size:20px;color:var(--ink-2)">›</span></div>
     </li>`).join("") || `<li class="empty">Aucune formule.</li>`;
 
+  renderCarteTraiteur();
   renderSettings();
+}
+
+function renderCarteTraiteur() {
+  const link = new URL("traiteur.html", location.href).href;
+  $("#carteLink").value = link;
+  const carte = S.carte || [];
+  $("#ctList").innerHTML = CARTE_CATS.map(c => {
+    const its = carte.filter(i => i.categorie === c.id).sort(byOrder);
+    return its.length ? `<li><h2 class="sec-title" style="margin:10px 0 4px;font-size:17px">${esc(c.nom)}</h2></li>` + its.map(i => `
+      <li class="row ${i.dispo === false ? "out" : ""}">
+        <div class="thumb" style="--c:#F3D3D4;${i.image ? `background-image:url('${i.image}')` : ""}">${i.image ? "" : iconFor("traiteur")}</div>
+        <div class="r-main" data-editc="${i.id}"><div class="r-name">${esc(i.nom)}</div>
+          <div class="r-sub"><span class="r-price">${euro(i.prix)}</span> ${esc(i.unite || "")}${i.min > 1 ? ` · min. ${i.min}` : ""}${i.aVerifier ? ` <span class="pill blue">Prix à vérifier</span>` : ""}</div></div>
+        <div class="r-actions"><label class="switch" title="Disponible"><input type="checkbox" data-dispoc="${i.id}" ${i.dispo !== false ? "checked" : ""}><i></i></label></div>
+      </li>`).join("") : "";
+  }).join("") || `<li class="empty">La carte est vide.</li>`;
 }
 
 function renderCarte() {
@@ -142,24 +163,33 @@ function renderDemandes() {
   lastNb = nb;
   document.title = (nb ? `(${nb}) ` : "") + "Yapluka · Gestion";
   $("#badge").hidden = !nb; $("#badge").textContent = nb;
-  $("#demandes").innerHTML = demandes.length ? demandes.map(d => `
+  const jourFr = (d) => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }) : "";
+  $("#demandes").innerHTML = demandes.length ? demandes.map(d => {
+    const type = d.type === "commande" ? `<span class="pill green">🛒 Commande en ligne</span>` : d.type === "devis" ? `<span class="pill blue">📄 Devis</span>` : `<span class="pill">✉️ Demande de devis</span>`;
+    const lignes = d.devis?.lignes?.length ? d.devis.lignes : d.lignes;
+    const total = d.devis?.total ?? d.total;
+    return `
     <li class="demande ${d.lu ? "" : "new"}">
-      <div class="d-head"><span>${esc(d.nom)}${d.societe ? ` · ${esc(d.societe)}` : ""}</span><small>${new Date(d.creeLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></div>
-      <div class="d-meta">${d.date ? `📅 ${new Date(d.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" })} · ` : ""}${d.personnes ? `👥 ${esc(d.personnes)} pers. · ` : ""}${esc(d.formule || "Formule à définir")}</div>
+      <div class="d-head"><span>${esc(d.nom || "Sans nom")}${d.societe ? ` · ${esc(d.societe)}` : ""}</span><small>${new Date(d.creeLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></div>
+      <div class="r-sub">${type}${d.devis?.numero ? `<span class="pill blue">${esc(d.devis.numero)}</span>` : ""}</div>
+      <div class="d-meta">${d.date ? `📅 ${jourFr(d.date)}${d.heure ? " à " + esc(d.heure) : ""} · ` : ""}${d.retrait ? esc(d.retrait) + " · " : ""}${d.personnes ? `👥 ${esc(d.personnes)} pers. · ` : ""}${d.formule ? esc(d.formule) : ""}${d.tel ? " · " + esc(d.tel) : ""}</div>
+      ${lignes?.length ? `<ul class="d-lines">${lignes.map(l => `<li><span>${esc(l.qte)} × ${esc(l.nom)}</span><b>${euro((l.total ?? l.qte * l.prix))}</b></li>`).join("")}<li class="tot"><span>Total</span><span>${euro(total || 0)}</span></li></ul>` : ""}
       ${d.message ? `<div class="d-msg">${esc(d.message)}</div>` : ""}
       <div class="d-actions">
-        ${d.tel ? `<a class="btn small" href="tel:${esc(d.tel)}">📞 Appeler</a>` : ""}
-        ${d.email ? `<a class="btn small soft" href="mailto:${esc(d.email)}?subject=${encodeURIComponent("Votre demande de devis Yapluka")}">✉️ Répondre</a>` : ""}
+        <a class="btn small primary" href="devis.html?d=${encodeURIComponent(d.id)}">📄 ${d.devis ? "Voir le devis" : "Faire le devis"}</a>
+        ${d.tel ? `<a class="btn small soft" href="tel:${esc(d.tel)}">📞 Appeler</a>` : ""}
+        ${d.email ? `<a class="btn small soft" href="mailto:${esc(d.email)}?subject=${encodeURIComponent("Votre commande Yapluka")}">✉️ Répondre</a>` : ""}
         ${d.lu ? "" : `<button class="btn small soft" data-lu="${d.id}">Marquer traité</button>`}
         <button class="btn small danger" data-deld="${d.id}">Supprimer</button>
       </div>
-    </li>`).join("") : `<li class="empty">Pas encore de demande. Elles arrivent ici quand un client remplit le formulaire du site.</li>`;
+    </li>`;
+  }).join("") : `<li class="empty">Pas encore de commande. Elles arrivent ici quand un client commande sur la carte traiteur ou demande un devis.</li>`;
 }
 
 function renderSettings() {
   const f = $("#settingsForm"), s = S.settings;
   if (f.contains(document.activeElement) || f.dataset.dirty) return; // ne pas écraser une saisie en cours
-  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook"].forEach(k => f.elements[k].value = s[k] || "");
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisValidite", "devisConditions", "weekendTexte", "delaiCommande"].forEach(k => f.elements[k].value = s[k] ?? "");
   setPhoto($("#heroPick"), s.heroImage);
   $("#horairesEdit").innerHTML = s.horaires.map((h, i) => `
     <div class="h-row ${h.ouvert ? "" : "off"}" data-i="${i}">
@@ -178,17 +208,20 @@ function renderSettings() {
 const findItem = (id) => S.items.find(i => i.id === id);
 
 document.addEventListener("change", e => {
+  const idc = e.target.dataset.dispoc;
+  if (idc) { const it = S.carte.find(x => x.id === idc); run(() => store.saveCarte({ ...it, dispo: e.target.checked }), e.target.checked ? "Disponible ✓" : "Masqué de la carte"); return; }
   const id = e.target.dataset.dispo;
   if (id) { const it = findItem(id); run(() => store.saveItem({ ...it, dispo: e.target.checked }), e.target.checked ? "Disponible ✓" : "Marqué épuisé"); }
 });
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-star],[data-toggle],[data-edit],[data-editf],[data-f],[data-lu],[data-deld]");
+  const t = e.target.closest("[data-star],[data-toggle],[data-edit],[data-editf],[data-editc],[data-f],[data-lu],[data-deld]");
   if (!t) return;
   const d = t.dataset;
   if (d.star) { const it = findItem(d.star); run(() => store.saveItem({ ...it, duJour: !it.duJour }), it.duJour ? "Retiré des plats du jour" : "⭐ Ajouté aux plats du jour"); }
   else if (d.toggle) { const it = findItem(d.toggle); run(() => store.saveItem({ ...it, dispo: it.dispo === false }), it.dispo === false ? "Disponible ✓" : "Marqué épuisé"); }
   else if (d.edit) openItem(findItem(d.edit));
   else if (d.editf) openFormule(S.traiteur.find(f => f.id === d.editf));
+  else if (d.editc) openCarte(S.carte.find(f => f.id === d.editc));
   else if (d.f) { filterCat = d.f; renderAll(); }
   else if (d.lu) run(() => store.updateDemande(d.lu, { lu: true }), "Demande traitée ✓");
   else if (d.deld) {
@@ -294,7 +327,7 @@ function openItem(it, asNew = false) {
   $("#allChips").onclick = e => { const b = e.target.closest("[data-al]"); if (!b) return; alls.has(b.dataset.al) ? alls.delete(b.dataset.al) : alls.add(b.dataset.al); b.classList.toggle("on"); };
   const collect = () => {
     const f = $("#itemForm").elements;
-    return { ...it, nom: f.nom.value.trim(), prix: parsePrix(f.prix.value), categorie: cat, description: f.description.value.trim(), tags: [...tags], allergenes: [...alls], image: ph.dataset.src,
+    return { ...it, nom: f.nom.value.trim(), prix: parsePrix(f.prix.value), categorie: cat, description: f.description.value.trim(), tags: [...tags], allergenes: [...alls], aVerifier: false, image: ph.dataset.src,
       dispo: f.dispo.checked, duJour: f.duJour.checked, surCarte: f.surCarte.checked, auDistributeur: f.auDistributeur.checked };
   };
   $("#itemForm").onsubmit = e => { e.preventDefault(); const data = collect(); closeSheet(); run(() => store.saveItem(data), isNew ? "Plat ajouté ✓" : "Enregistré ✓"); };
@@ -455,6 +488,103 @@ $("#importCarte").onclick = () => openImport(false);
 
 $("#addFormule").onclick = () => openFormule(null);
 
+/* ───────── Carte traiteur ───────── */
+const UNITES = ["/ pers.", "les 10", "pièce", "la part", "le kg", "1 L"];
+function openCarte(c) {
+  const isNew = !c;
+  c ||= { nom: "", categorie: CARTE_CATS[0].id, prix: "", unite: "/ pers.", min: 1, description: "", regimes: [], image: "", dispo: true, ordre: Date.now() };
+  openSheet(`
+    <h2>${isNew ? "Nouveau produit traiteur" : "Modifier le produit"}</h2>
+    <form id="cForm">
+      <div class="photo-pick" id="cPhoto"><span></span></div>
+      <label>Nom<input name="nom" required value="${esc(c.nom)}" placeholder="Ex : Taboulé"></label>
+      <label>Prix<div class="price-input"><input name="prix" inputmode="decimal" required value="${c.prix !== "" ? String(c.prix).replace(".", ",") : ""}" placeholder="0,00"></div></label>
+      <label>Pour<div class="chips" id="uChips">${UNITES.map(u => `<button type="button" class="chip ${c.unite === u ? "on" : ""}" data-u="${u}">${u}</button>`).join("")}</div><input name="unite" value="${esc(c.unite)}" placeholder="ou écris l'unité (ex : le plateau de 20)"></label>
+      <div id="mkBox"></div>
+      <label>Quantité minimum<input name="min" inputmode="numeric" value="${c.min || 1}"></label>
+      <label>Catégorie<div class="chips" id="ccChips">${CARTE_CATS.map(k => `<button type="button" class="chip ${c.categorie === k.id ? "on" : ""}" data-cc="${k.id}">${esc(k.nom)}</button>`).join("")}</div></label>
+      <label>Description <small>(facultatif)</small><textarea name="description" rows="2">${esc(c.description)}</textarea></label>
+      <label>Convient aux régimes<div class="chips" id="rgChips">${Object.entries(REGIMES).map(([k, r]) => `<button type="button" class="chip ${c.regimes?.includes(k) ? "on" : ""}" data-rg="${k}">${r.emoji} ${r.label}</button>`).join("")}</div></label>
+      <div class="sheet-actions">
+        <button class="btn primary big" type="submit">${isNew ? "Ajouter à la carte" : "Enregistrer"}</button>
+        ${isNew ? "" : `<button class="btn danger" type="button" id="delC" style="grid-column:1/-1">Supprimer</button>`}
+      </div>
+    </form>`);
+  const ph = $("#cPhoto"); setPhoto(ph, c.image);
+  ph.onclick = async () => { const src = await pickPhoto(); if (src) setPhoto(ph, src); };
+  const f = $("#cForm").elements;
+  let cat = c.categorie; const regs = new Set(c.regimes || []);
+  const majC = () => $("#mkBox").innerHTML = carteMarche(MARCHE, trouverRef(MARCHE, f.nom.value, cat === "chaud" ? "plats" : cat), parsePrix(f.prix.value));
+  $("#uChips").onclick = e => { const b = e.target.closest("[data-u]"); if (!b) return; f.unite.value = b.dataset.u; $$("#uChips .chip").forEach(x => x.classList.toggle("on", x === b)); };
+  $("#ccChips").onclick = e => { const b = e.target.closest("[data-cc]"); if (!b) return; cat = b.dataset.cc; $$("#ccChips .chip").forEach(x => x.classList.toggle("on", x === b)); majC(); };
+  $("#rgChips").onclick = e => { const b = e.target.closest("[data-rg]"); if (!b) return; regs.has(b.dataset.rg) ? regs.delete(b.dataset.rg) : regs.add(b.dataset.rg); b.classList.toggle("on"); };
+  f.nom.addEventListener("input", majC); f.prix.addEventListener("input", majC); majC();
+  $("#cForm").onsubmit = e => {
+    e.preventDefault();
+    const data = { ...c, nom: f.nom.value.trim(), prix: parsePrix(f.prix.value), unite: f.unite.value.trim(), min: parseInt(f.min.value) || 1, categorie: cat, description: f.description.value.trim(), regimes: [...regs], image: ph.dataset.src, aVerifier: false };
+    closeSheet(); run(() => store.saveCarte(data), isNew ? "Ajouté à la carte ✓" : "Enregistré ✓");
+  };
+  $("#delC") && ($("#delC").onclick = e => {
+    const b = e.currentTarget;
+    if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirmer ?"; return; }
+    closeSheet(); run(() => store.deleteCarte(c.id), "Supprimé");
+  });
+}
+$("#addCarte").onclick = () => openCarte(null);
+$("#copyLink").onclick = async () => {
+  const v = $("#carteLink").value;
+  try { await navigator.clipboard.writeText(v); toast("Lien copié ✓ Colle-le dans ton message"); }
+  catch { $("#carteLink").select(); toast("Sélectionné : fais Copier"); }
+};
+
+/* ───────── Idées de recettes ───────── */
+let saisonF = saisonActuelle(), regF = "";
+const TYPE_EMOJI = { viande: "🥩", volaille: "🍗", poisson: "🐟", vege: "🥕" };
+const regBadges = (r) => r.map(k => REGIMES[k] ? `<span class="pill">${REGIMES[k].emoji} ${REGIMES[k].label}</span>` : "").join("");
+const dejaCarte = (nom) => S?.items.some(i => norm(i.nom) === norm(nom));
+function renderIdees() {
+  $("#saisonFilter").innerHTML = Object.entries(SAISONS).map(([k, n]) => `<button class="chip ${saisonF === k ? "on" : ""}" data-sf="${k}">${n}${k === saisonActuelle() ? " (maintenant)" : ""}</button>`).join("");
+  $("#regFilter").innerHTML = `<button class="chip ${!regF ? "on" : ""}" data-rf="">Tous régimes</button>` + Object.entries(REGIMES).map(([k, r]) => `<button class="chip ${regF === k ? "on" : ""}" data-rf="${k}">${r.emoji} ${r.label}</button>`).join("");
+  const list = RECETTES.filter(x => x.s.includes(saisonF) && (!regF || x.r.includes(regF)));
+  $("#recettes").innerHTML = list.map(x => `
+    <li class="rec">
+      <div class="rec-top"><b>${TYPE_EMOJI[x.t] || ""} ${esc(x.n)}</b>${dejaCarte(x.n) ? `<span class="pill green">Sur ma carte</span>` : `<button class="btn small" data-addrec="${esc(x.n)}">+ Ma carte</button>`}</div>
+      ${x.d ? `<p>${esc(x.d)}</p>` : ""}
+      <div class="tags">${regBadges(x.r)}</div>
+      <span class="mo">📡 ${esc(x.m)}</span>
+    </li>`).join("") || `<li class="empty">Aucune idée pour ce filtre.</li>`;
+}
+let semaine = null;
+function renderSemaine() {
+  if (!semaine) return;
+  $("#semaine").innerHTML = semaine.map((j, i) => `
+    <div class="sem-day"><h3>${j.jour}<button class="btn small" data-semjour="${i}">⭐ En plats du jour</button></h3>
+      <ul>${j.plats.map(p => `<li><span>${TYPE_EMOJI[p.t] || ""} ${esc(p.n)}</span><small>${p.r.includes("vege") ? "🌱" : ""}${p.r.includes("sansGluten") ? "🌾" : ""}${p.r.includes("sansPorc") ? "🐷✕" : ""}</small></li>`).join("")}</ul>
+    </div>`).join("") + `<p class="hint">🌱 végé · 🌾 sans gluten · 🐷✕ sans porc. Rappuie sur « Proposer ma semaine » pour une autre combinaison.</p>`;
+}
+$("#genSemaine").onclick = () => { semaine = proposerSemaine(parseInt($("#nbJour").value), saisonActuelle()); renderSemaine(); $("#genSemaine").textContent = "🔄 Autre proposition"; };
+const PRIX_DEF = 9.9;
+async function ajouterRecette(x, duJour = false) {
+  const ex = S.items.find(i => norm(i.nom) === norm(x.n));
+  if (ex) { if (duJour && !ex.duJour) await store.saveItem({ ...ex, duJour: true, dispo: true }); return; }
+  const tags = x.r.includes("vege") ? ["vege"] : [];
+  await store.saveItem({ nom: x.n, description: x.d, prix: PRIX_DEF, categorie: "plats", tags, image: "", dispo: true, duJour, surCarte: true, auDistributeur: true, aVerifier: true, ordre: Date.now() });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-sf],[data-rf],[data-addrec],[data-semjour]"); if (!t) return;
+  const d = t.dataset;
+  if (d.sf) { saisonF = d.sf; renderIdees(); }
+  else if (d.rf !== undefined) { regF = d.rf; renderIdees(); }
+  else if (d.addrec) { const x = RECETTES.find(r => r.n === d.addrec); run(() => ajouterRecette(x), "Ajouté à la carte ✓ Pense au prix et aux allergènes"); }
+  else if (d.semjour) {
+    const j = semaine[d.semjour];
+    run(async () => {
+      for (const it of S.items) if (it.duJour) await store.saveItem({ ...it, duJour: false });
+      for (const x of j.plats) await ajouterRecette(x, true);
+    }, `⭐ Plats du ${j.jour.toLowerCase()} en ligne`);
+  }
+});
+
 /* ───────── Réglages ───────── */
 const sf = $("#settingsForm");
 sf.addEventListener("input", () => sf.dataset.dirty = 1);
@@ -477,7 +607,8 @@ $("#catsEdit").onclick = e => {
 sf.onsubmit = e => {
   e.preventDefault();
   const f = sf.elements, p = {};
-  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook"].forEach(k => p[k] = f[k].value.trim());
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisConditions", "weekendTexte", "delaiCommande"].forEach(k => p[k] = f[k].value.trim());
+  p.devisValidite = parseInt(f.devisValidite.value) || 30;
   p.heroImage = $("#heroPick").dataset.src || "";
   p.horaires = $$("#horairesEdit .h-row").map((r, i) => ({
     jour: S.settings.horaires[i].jour, ouvert: r.querySelector("[data-h=ouvert]").checked,

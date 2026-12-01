@@ -347,7 +347,7 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
 .cat-title { font-weight: 600; text-transform: uppercase; }
 .pin { background: var(--cream-2); }
 .pin-title { text-transform: uppercase; }
-.pin-card { overflow: hidden; }
+.pin-card { overflow: hidden; justify-content: flex-end; padding-bottom: 28px; }
 .pin-photo { position: absolute; inset: 0 0 32% 0; width: 100%; height: 68%; object-fit: cover; }
 .pin-card svg { margin-top: auto; }
 .pin-card:has(.pin-photo) svg { display: none; }
@@ -375,3 +375,7 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
   .logo-img { height: 36px; }
 }
 @media (max-width: 640px) { .sticker-1 { top: 2%; right: auto; left: 2%; } }
+
+.carte-cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 22px; padding: 24px 26px; border-radius: 26px; background: #fff; border: 3px solid var(--tomato); text-decoration: none; }
+.carte-cta b { display: block; font: 600 26px var(--display); text-transform: uppercase; }
+.carte-cta small { display: block; color: var(--ink-2); font-size: 15px; margin-top: 4px; max-width: 60ch; }

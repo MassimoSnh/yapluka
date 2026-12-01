@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devis · Yapluka</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/devis.css">
+</head>
+<body>
+  <div class="bar no-print">
+    <a href="admin.html" class="b ghost">← Gestion</a>
+    <span class="bar-title" id="barTitle">Devis</span>
+    <div class="bar-actions">
+      <button class="b ghost" id="save">💾 Enregistrer</button>
+      <button class="b" id="print">🖨️ Imprimer / PDF</button>
+    </div>
+  </div>
+  <p class="msg no-print" id="msg" hidden></p>
+
+  <main class="page" id="page" hidden>
+    <header class="d-head">
+      <img src="img/logo.png" alt="Yapluka" class="d-logo">
+      <div class="d-ent" id="entreprise"></div>
+    </header>
+
+    <div class="d-meta">
+      <div>
+        <h1>DEVIS <span id="numero">—</span></h1>
+        <p>Date : <b id="dateDevis"></b></p>
+        <p>Valable jusqu'au : <b id="validite"></b></p>
+      </div>
+      <div class="d-client">
+        <p class="d-label">Client</p>
+        <input id="cNom" placeholder="Nom du client">
+        <input id="cSociete" placeholder="Entreprise">
+        <input id="cTel" placeholder="Téléphone">
+        <input id="cEmail" placeholder="Email">
+      </div>
+    </div>
+
+    <div class="d-event">
+      <label>Pour le <input id="eDate" type="date"></label>
+      <label>à <input id="eHeure" type="time"></label>
+      <label class="grow"><input id="eRetrait" placeholder="Retrait au magasin / livraison à…"></label>
+    </div>
+
+    <table class="d-table">
+      <thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">Prix unit. TTC</th><th class="n">Total TTC</th><th class="no-print"></th></tr></thead>
+      <tbody id="lines"></tbody>
+    </table>
+
+    <div class="d-add no-print">
+      <select id="addSelect"><option value="">＋ Ajouter un produit de la carte…</option></select>
+      <button class="b ghost small" id="addFree">＋ Ligne libre</button>
+    </div>
+
+    <div class="d-totals">
+      <p class="d-tot">Total TTC <b id="total">0,00 €</b></p>
+      <p class="d-tva">TVA incluse aux taux en vigueur</p>
+    </div>
+
+    <textarea id="notes" class="d-notes" rows="2" placeholder="Remarques (allergies, livraison, acompte…)"></textarea>
+
+    <footer class="d-foot">
+      <p id="conditions"></p>
+      <div class="d-sign"><span>Bon pour accord</span><span>Date et signature du client :</span></div>
+    </footer>
+  </main>
+
+  <script type="module" src="js/devis.js"></script>
+</body>
+</html>
