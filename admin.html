@@ -51,6 +51,15 @@
   <main class="views">
     <!-- AUJOURD'HUI -->
     <section class="view" data-view="jour">
+      <div class="tiles">
+        <button class="tile big" data-go="photo"><span class="ti">📸</span><b>Ajouter mes plats</b><small>Prends ta liste en photo</small></button>
+        <button class="tile" data-go="jour"><span class="ti">⭐</span><b>Plats du jour</b><small>Choisir</small></button>
+        <button class="tile" data-go="epuise"><span class="ti">❌</span><b>C'est épuisé</b><small>Un plat est fini</small></button>
+        <button class="tile" data-go="commandes"><span class="ti">📩</span><b>Mes commandes</b><small id="tileCmd">Aucune nouvelle</small><em class="tbadge" id="tileBadge" hidden></em></button>
+        <button class="tile" data-go="devis"><span class="ti">📄</span><b>Faire un devis</b><small>Avec ton logo</small></button>
+        <button class="tile" data-go="idees"><span class="ti">💡</span><b>Idées de plats</b><small>Pour la semaine</small></button>
+        <button class="tile" data-go="message"><span class="ti">📢</span><b>Message</b><small>Ex : fermé le 24/12</small></button>
+      </div>
       <div class="panel">
         <div class="row-between">
           <h2>Message en haut du site</h2>
@@ -189,7 +198,7 @@
   <button class="fab" id="fab" aria-label="Ajouter un plat">＋</button>
 
   <nav class="tabbar">
-    <button data-tab="jour" class="active"><span>☀️</span>Aujourd'hui</button>
+    <button data-tab="jour" class="active"><span>🏠</span>Accueil</button>
     <button data-tab="carte"><span>🍽️</span>Carte</button>
     <button data-tab="distrib"><span>🏪</span>Distributeur</button>
     <button data-tab="traiteur"><span>💼</span>Traiteur<em class="badge" id="badge" hidden></em></button>

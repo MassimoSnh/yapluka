@@ -208,3 +208,15 @@ p { margin: 0; }
 .rec p { font-size: 13.5px; color: var(--ink-2); }
 .rec .mo { font-size: 12.5px; color: #1B6B33; font-weight: 600; }
 .rec .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Accueil : gros boutons */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.tile { position: relative; border: 0; cursor: pointer; background: #fff; border-radius: 20px; padding: 16px 12px; display: grid; justify-items: center; gap: 2px; text-align: center; font-family: var(--body); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 8px 20px -14px rgba(0,0,0,.3); transition: transform .15s; }
+.tile:active { transform: scale(.96); }
+.tile .ti { font-size: 38px; line-height: 1.1; }
+.tile b { font-size: 17px; }
+.tile small { font-size: 13px; color: var(--ink-2); }
+.tile.big { grid-column: 1 / -1; background: var(--green); color: #fff; padding: 20px 12px; }
+.tile.big small { color: rgba(255,255,255,.85); }
+.tile.big .ti { font-size: 44px; }
+.tbadge { position: absolute; top: 10px; right: 12px; background: var(--tomato); color: #fff; font: 700 13px var(--body); font-style: normal; min-width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; padding: 0 6px; }

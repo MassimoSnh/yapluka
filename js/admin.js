@@ -16,7 +16,7 @@ let started = false;
 let MARCHE = null;
 loadMarche().then(m => MARCHE = m);
 
-const TITLES = { jour: "Aujourd'hui", carte: "La carte", distrib: "Distributeur", traiteur: "Traiteur", idees: "Idées de plats", reglages: "Réglages" };
+const TITLES = { jour: "Bonjour 👋", carte: "La carte", distrib: "Distributeur", traiteur: "Traiteur", idees: "Idées de plats", reglages: "Réglages" };
 const cats = () => (S?.settings.categories?.length ? S.settings.categories : CATEGORIES);
 const catOf = (id) => cats().find(c => c.id === id) || { nom: "Autres", couleur: "#F4EBDD" };
 const parsePrix = (v) => Math.round(parseFloat(String(v).replace(",", ".").replace(/[^\d.]/g, "")) * 100) / 100 || 0;
@@ -163,6 +163,7 @@ function renderDemandes() {
   lastNb = nb;
   document.title = (nb ? `(${nb}) ` : "") + "Yapluka · Gestion";
   $("#badge").hidden = !nb; $("#badge").textContent = nb;
+  try { majTiles(); } catch (e) {}
   const jourFr = (d) => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }) : "";
   $("#demandes").innerHTML = demandes.length ? demandes.map(d => {
     const type = d.type === "commande" ? `<span class="pill green">🛒 Commande en ligne</span>` : d.type === "devis" ? `<span class="pill blue">📄 Devis</span>` : `<span class="pill">✉️ Demande de devis</span>`;
@@ -625,5 +626,42 @@ $("#seedBtn").onclick = e => {
   if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Ça remplace la carte actuelle. Toucher encore pour confirmer."; return; }
   run(() => store.seed(), "Exemples remis ✓");
 };
+
+/* ───────── Accueil : gros boutons ───────── */
+function openEpuise() {
+  const list = S.items.filter(i => i.duJour || i.auDistributeur).sort((a, b) => (b.duJour - a.duJour) || byOrder(a, b));
+  openSheet(`
+    <h2>Qu'est-ce qui est fini ?</h2>
+    <p class="hint" style="margin:-6px 0 12px">Touche un plat : il passe en <b>épuisé</b> (rouge). Touche encore pour le remettre.</p>
+    <ul class="list big-toggles" id="epList">${list.map(i => `
+      <li class="row ${i.dispo === false ? "out" : ""}" data-ep="${i.id}" style="cursor:pointer">${thumb(i)}
+        <div class="r-main"><div class="r-name">${esc(i.nom)}</div></div>
+        <div class="r-actions"><span class="state-btn">${i.dispo === false ? "✕ Épuisé" : "✓ Il en reste"}</span></div>
+      </li>`).join("") || `<li class="empty">Aucun plat du jour pour l'instant.</li>`}</ul>
+    <button class="btn primary big" id="epDone" style="margin-top:14px">Terminé</button>`);
+  $("#epDone").onclick = closeSheet;
+  $("#epList").onclick = e => {
+    const r = e.target.closest("[data-ep]"); if (!r) return;
+    const it = findItem(r.dataset.ep), out = it.dispo !== false;
+    r.classList.toggle("out", out); r.querySelector(".state-btn").textContent = out ? "✕ Épuisé" : "✓ Il en reste";
+    run(() => store.saveItem({ ...it, dispo: !out }), out ? "Marqué épuisé" : "Disponible ✓");
+  };
+}
+document.querySelector(".tiles").addEventListener("click", e => {
+  const t = e.target.closest("[data-go]"); if (!t) return;
+  const go = t.dataset.go;
+  if (go === "photo") openImport(true);
+  else if (go === "jour") openPicker("jour");
+  else if (go === "epuise") openEpuise();
+  else if (go === "commandes") setTab("traiteur");
+  else if (go === "devis") location.href = "devis.html";
+  else if (go === "idees") setTab("idees");
+  else if (go === "message") { const p = $("#annonceTxt"); p.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => p.focus(), 400); }
+});
+function majTiles() {
+  const nb = demandes.filter(d => !d.lu).length;
+  $("#tileBadge").hidden = !nb; $("#tileBadge").textContent = nb;
+  $("#tileCmd").textContent = nb ? `${nb} nouvelle${nb > 1 ? "s" : ""} !` : "Aucune nouvelle";
+}
 
 setTab("jour");
