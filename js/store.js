@@ -3,7 +3,7 @@ import { firebaseConfig, aiModel } from "./config.js";
 import { DEFAULT_SETTINGS, DEFAULT_ITEMS, DEFAULT_TRAITEUR, DEFAULT_CARTE } from "./seed.js";
 
 const DEMO = !firebaseConfig.apiKey;
-const LS_KEY = "yapluka-demo-v5";
+const LS_KEY = "yapluka-demo-v6";
 const LS_AUTH = "yapluka-demo-auth";
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

@@ -22,6 +22,7 @@ function render() {
   const s = state.settings;
   $("#weekendTexte").textContent = s.weekendTexte || "";
   $("#delai").textContent = s.delaiCommande || "";
+  document.querySelectorAll(".cc-link").forEach(a => a.href = s.clickCollectUrl || "index.html");
   $("#footerInfo").textContent = `${s.nom} · ${s.adresse}, ${s.ville} · ${s.telephone}`;
 
   $("#regimeFilter").innerHTML = `<button class="chip-f ${!regime ? "on" : ""}" data-reg="">Tout</button>` +

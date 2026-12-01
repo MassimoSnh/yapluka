@@ -189,7 +189,7 @@ function renderDemandes() {
 function renderSettings() {
   const f = $("#settingsForm"), s = S.settings;
   if (f.contains(document.activeElement) || f.dataset.dirty) return; // ne pas écraser une saisie en cours
-  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisValidite", "devisConditions", "weekendTexte", "delaiCommande"].forEach(k => f.elements[k].value = s[k] ?? "");
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisValidite", "devisConditions", "weekendTexte", "delaiCommande", "clickCollectUrl"].forEach(k => f.elements[k].value = s[k] ?? "");
   setPhoto($("#heroPick"), s.heroImage);
   $("#horairesEdit").innerHTML = s.horaires.map((h, i) => `
     <div class="h-row ${h.ouvert ? "" : "off"}" data-i="${i}">
@@ -607,7 +607,7 @@ $("#catsEdit").onclick = e => {
 sf.onsubmit = e => {
   e.preventDefault();
   const f = sf.elements, p = {};
-  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisConditions", "weekendTexte", "delaiCommande"].forEach(k => p[k] = f[k].value.trim());
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisConditions", "weekendTexte", "delaiCommande", "clickCollectUrl"].forEach(k => p[k] = f[k].value.trim());
   p.devisValidite = parseInt(f.devisValidite.value) || 30;
   p.heroImage = $("#heroPick").dataset.src || "";
   p.horaires = $$("#horairesEdit .h-row").map((r, i) => ({

@@ -47,6 +47,7 @@ export const DEFAULT_SETTINGS = {
   heroImage: "img/photos/barquettes-variees.jpg",
   majDistributeur: Date.now(),
   emailNotif: "yapluka.troyes@gmail.com",
+  clickCollectUrl: "https://yapluka-echenilly.tastycloud.menu/",
   societe: "SARL CEDIM — RCS Troyes",
   raisonSociale: "SARL CEDIM — Yapluka",
   siret: "",

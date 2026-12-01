@@ -38,7 +38,7 @@
   </nav>
   <div class="nav-right">
     <span class="status" id="statusPill"><i></i><span>…</span></span>
-    <a href="traiteur.html" class="btn btn-small btn-dark">Commander traiteur</a>
+    <a href="#" class="btn btn-small btn-dark cc-link" target="_blank" rel="noopener">Click & Collect</a>
     <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
   </div>
 </header>
@@ -52,8 +52,8 @@
       <h1 class="hero-title" id="heroTitle">La solution repas, faite maison.</h1>
       <p class="hero-intro reveal" id="heroIntro"></p>
       <div class="hero-cta reveal">
-        <a href="#jour" class="btn btn-accent">Voir les plats du jour</a>
-        <a href="#traiteur" class="btn btn-ghost">Traiteur entreprises →</a>
+        <a href="#" class="btn btn-accent cc-link" target="_blank" rel="noopener">🛍️ Commander en Click & Collect</a>
+        <a href="#jour" class="btn btn-ghost">Voir les plats du jour</a>
       </div>
     </div>
     <div class="hero-visual" id="heroVisual">
@@ -101,6 +101,13 @@
       <p class="lead">Ce <span id="jourNom">jour</span>, jusqu'à épuisement.</p>
     </div>
     <div class="jour-grid" id="jourGrid"></div>
+    <div class="cc-band reveal">
+      <div>
+        <h3>Click & Collect</h3>
+        <ol class="cc-steps"><li><b>1</b>Choisissez vos plats en ligne</li><li><b>2</b>Payez et choisissez l'heure</li><li><b>3</b>Récupérez sans attendre</li></ol>
+      </div>
+      <a href="#" class="btn btn-accent cc-link" target="_blank" rel="noopener">Commander maintenant →</a>
+    </div>
   </section>
 
   <!-- 3 FAÇONS : section épinglée -->
@@ -115,7 +122,7 @@
             <h2 class="pin-title" data-i="2">Chez vous,<br>au bureau.</h2>
           </div>
           <div class="pin-texts">
-            <p class="pin-text is-active" data-i="0">Passez au magasin dès 6h : café, pain, viennoiseries, plats cuisinés et snacking à emporter.</p>
+            <p class="pin-text is-active" data-i="0">Passez au magasin dès 6h, ou commandez en Click & Collect et récupérez vos plats sans attendre.</p>
             <p class="pin-text" data-i="1">Une petite faim à 22h ? Le distributeur devant le magasin est rempli de nos plats cuisinés, 24h/24 et 7j/7.</p>
             <p class="pin-text" data-i="2">Plateaux-repas, buffets, petits-déjeuners : on prépare et on livre vos réunions et événements.</p>
           </div>
@@ -257,9 +264,9 @@
 </footer>
 
 <nav class="bottombar" aria-label="Accès rapide">
-  <a href="#jour"><svg viewBox="0 0 24 24"><path d="M3 12h18c0 4.5-4 8-9 8s-9-3.5-9-8zM8 9c-.8-1.5.8-2.3 0-4M12 9c-.8-1.5.8-2.3 0-4M16 9c-.8-1.5.8-2.3 0-4"/></svg>Plats du jour</a>
+  <a href="#" class="cc-link main" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Click & Collect</a>
   <a id="barTel" href="#"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Appeler</a>
-  <a id="barIti" href="#" target="_blank" rel="noopener" class="main"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Itinéraire</a>
+  <a id="barIti" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Itinéraire</a>
 </nav>
 
 <script type="module" src="js/site.js"></script>

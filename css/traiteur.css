@@ -41,3 +41,5 @@
 @keyframes pop { from { transform: translate(-50%, 30px); opacity: 0; } }
 @media (max-width: 640px) { .t-item { grid-template-columns: 76px minmax(0, 1fr); } .t-item .media { width: 76px; height: 76px; } .basket { width: calc(100% - 20px); justify-content: space-between; } }
 .basket[hidden] { display: none; }
+.t-cc { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+.t-cc a { color: var(--tomato); font-weight: 700; }

@@ -54,6 +54,7 @@ function renderSettings(s) {
   const mf = $("#mapFrame");
   const src = `https://maps.google.com/maps?q=${q}&z=15&output=embed`;
   if (mf.src !== src) mf.src = src;
+  document.querySelectorAll(".cc-link").forEach(a => a.href = s.clickCollectUrl || "#jour");
   $("#barTel").href = tel; $("#barIti").href = $("#itiBtn").href;
   $("#igLink").href = s.instagram; $("#fbLink").href = s.facebook; $("#mailLink").href = "mailto:" + s.email;
   $("#footerSociete").textContent = `© ${new Date().getFullYear()} ${s.nom} · ${s.societe || ""}`;
