@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yapluka · Tout ce qu'on peut faire pour gagner du temps</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#B0161E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --red: #B0161E; --ink: #1B1B1B; --ink-2: #5A5652; --bg: #F2F1EF; --yellow: #F4EA5A; --ok: #22A04B; --line: rgba(27,27,27,.1); }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; background: var(--bg) radial-gradient(rgba(176,22,30,.09) 1.6px, transparent 1.8px) 0 0 / 34px 34px fixed; color: var(--ink); font: 16px/1.5 "Figtree", system-ui, sans-serif; }
+    header { background: var(--red); color: #fff; padding: 22px 18px 18px; }
+    header .in, main { max-width: 760px; margin: 0 auto; }
+    header img { height: 40px; filter: brightness(0) invert(1); }
+    h1 { font: 700 clamp(28px, 6vw, 42px)/1.05 "Oswald", sans-serif; text-transform: uppercase; margin: 14px 0 8px; }
+    header p { margin: 0; opacity: .92; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; font-size: 13.5px; opacity: .95; }
+    .progress { position: sticky; top: 0; z-index: 5; background: rgba(242,241,239,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .progress .in { max-width: 760px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+    .bar { flex: 1; height: 8px; border-radius: 4px; background: #ddd; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+    main { padding: 8px 14px 140px; }
+    .cat { margin-top: 30px; }
+    .cat h2 { font: 600 24px "Oswald", sans-serif; text-transform: uppercase; margin: 0 0 4px; }
+    .cat > p { margin: 0 0 12px; color: var(--ink-2); font-size: 14.5px; }
+    .q { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 0 var(--line); border-left: 5px solid transparent; }
+    .q.oui { border-left-color: var(--ok); } .q.non { border-left-color: #bbb; } .q.plus { border-left-color: #D9A400; }
+    .q h3 { margin: 0; font-size: 16.5px; line-height: 1.3; }
+    .q .num { color: var(--red); font-weight: 700; margin-right: 4px; }
+    .q p { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-2); }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .meta span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--bg); }
+    .meta .done { background: #D8EEDC; color: #1B6B33; }
+    .meta .gain { background: #FFF4C2; }
+    .meta .cost { background: #F8DADA; color: #8a1c1c; }
+    .ans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+    .ans button { border: 0; cursor: pointer; padding: 11px 4px; border-radius: 12px; font: 700 15px "Figtree", sans-serif; background: var(--bg); color: var(--ink); }
+    .ans button.on[data-v="oui"] { background: var(--ok); color: #fff; }
+    .ans button.on[data-v="non"] { background: #8a8580; color: #fff; }
+    .ans button.on[data-v="plus"] { background: #D9A400; color: #fff; }
+    .note { width: 100%; margin-top: 8px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 11px; font: 15px "Figtree", sans-serif; display: none; }
+    .q.oui .note, .q.plus .note, .note.has { display: block; }
+    .end { margin-top: 36px; background: var(--ink); color: #fff; border-radius: 24px; padding: 22px; }
+    .end h2 { font: 600 26px "Oswald", sans-serif; text-transform: uppercase; margin: 0 0 8px; color: var(--yellow); }
+    .end label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 14px; }
+    .end textarea, .end input { width: 100%; border-radius: 12px; border: 0; padding: 11px; font: 15px "Figtree", sans-serif; }
+    .btns { display: grid; gap: 8px; margin-top: 16px; }
+    .btn { display: block; text-align: center; text-decoration: none; border: 0; cursor: pointer; padding: 15px; border-radius: 14px; font: 700 16px "Figtree", sans-serif; background: #fff; color: var(--ink); }
+    .btn.wa { background: #25D366; color: #06331a; }
+    .btn.red { background: var(--red); color: #fff; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 99px; font-weight: 600; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    @media print {
+      body { background: #fff; } .progress, .btns, .end textarea, .end label, .toast { display: none !important; }
+      header { background: #fff; color: #000; border-bottom: 3px solid var(--red); } header img { filter: none; }
+      .q { break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
+      .ans button { border: 1px solid #999; } .note { display: block; min-height: 34px; }
+    }
+  </style>
+</head>
+<body>
+<header><div class="in">
+  <img src="img/logo.png" alt="Yapluka">
+  <h1>Tout ce qu'on peut faire pour te faire gagner du temps</h1>
+  <p>Pour chaque idée, réponds simplement <b>Oui</b>, <b>Non</b> ou <b>Plus tard</b>. Tu peux ajouter un petit mot si besoin. Tes réponses sont gardées sur ton téléphone : tu peux t'arrêter et reprendre quand tu veux.</p>
+  <div class="legend"><span>✅ déjà prêt sur le site</span><span>⏱️ temps gagné</span><span>💶 peut coûter un peu</span></div>
+</div></header>
+
+<div class="progress"><div class="in"><span id="count">0 / 0</span><div class="bar"><i id="barFill"></i></div></div></div>
+
+<main>
+  <div id="list"></div>
+
+  <section class="end">
+    <h2>C'est fini !</h2>
+    <p id="resume"></p>
+    <label for="libre">Une autre idée, une galère qu'on n'a pas citée ?</label>
+    <textarea id="libre" rows="3" placeholder="Ex : je perds du temps à…"></textarea>
+    <label for="qui">Ton prénom</label>
+    <input id="qui" placeholder="Prénom">
+    <div class="btns">
+      <a class="btn wa" id="wa" target="_blank" rel="noopener">Envoyer mes réponses par WhatsApp</a>
+      <button class="btn" id="copy">Copier mes réponses</button>
+      <button class="btn red" id="print">Imprimer / PDF</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const G1 = "⏱️", G2 = "⏱️⏱️", G3 = "⏱️⏱️⏱️";
+const CATS = [
+  { t: "Cuisine & idées de plats", d: "Moins de réflexion le soir et le matin.", q: [
+    ["Idées de plats de saison, tous régimes, qui passent au micro-ondes", "Une banque d'idées filtrable (végé, sans gluten, sans porc…) dans ta gestion.", G2, "done"],
+    ["Ta semaine de plats proposée en 1 clic", "Chaque jour au moins un végé, un poisson, un sans porc et un sans gluten, en plats du jour d'un seul bouton.", G3, "done"],
+    ["Fiches recettes pour le cuisinier", "Ingrédients, grammages et étapes pour chaque plat : il peut cuisiner sans toi et c'est toujours pareil.", G3],
+    ["Quantités à produire calculées toutes seules", "D'après ce qui s'est vendu les semaines d'avant et les commandes déjà reçues.", G2],
+    ["Fiche de production du jour imprimable", "Pour le cuisinier : quels plats, combien de barquettes, dans quel ordre.", G2],
+    ["Coût de revient et marge de chaque plat", "Tu entres le prix des ingrédients une fois : tu vois ce que te coûte un plat et le bon prix de vente.", G2],
+    ["Suivi des invendus", "Deux secondes le soir pour noter ce qui reste : tu vois ce qui marche et tu jettes moins.", G1],
+    ["Menus de fêtes prêts à l'avance", "Noël, galette, Pâques, fête des mères… une carte spéciale préparée et publiée d'un clic.", G2]
+  ]},
+  { t: "Courses & fournisseurs", d: "Ne plus y penser.", q: [
+    ["Liste de courses calculée automatiquement", "À partir des plats de la semaine et des fiches recettes, avec les quantités.", G3],
+    ["Liste triée par fournisseur", "Grossiste, boucher, primeur… chacun sa liste.", G2],
+    ["Commande fournisseur pré-remplie", "Un email ou un message prêt à envoyer au grossiste, tu n'as qu'à valider.", G2],
+    ["Stock de base (sec, boissons, emballages)", "Une petite liste avec un seuil : on te prévient quand il faut racheter des barquettes, du sel, etc.", G1],
+    ["Tickets et factures d'achat en photo", "Montant, TVA, date lus tout seuls et classés par mois pour le comptable.", G2]
+  ]},
+  { t: "Traiteur, devis & week-ends", d: "Ce que les clients te demandent tout le temps.", q: [
+    ["Carte traiteur & week-end avec prix par personne", "Le lien à envoyer à ceux qui demandent « qu'est-ce qu'on peut commander ? ».", G3, "done"],
+    ["Commandes traiteur en ligne", "Les clients composent leur commande eux-mêmes, avec le total.", G2, "done"],
+    ["Devis en 1 clic, avec ton logo, en PDF", "Depuis une commande ou de zéro, numéroté automatiquement.", G3, "done"],
+    ["Relance automatique des devis sans réponse", "Un petit message poli au client au bout de quelques jours.", G1],
+    ["Créneaux de retrait du samedi à réserver en ligne", "Plus besoin de caler les rendez-vous par téléphone.", G2],
+    ["Planning des commandes du week-end", "Une page qui récapitule tout ce qu'il y a à préparer et à quelle heure.", G2],
+    ["Acompte ou paiement en ligne des commandes traiteur", "Un lien de paiement envoyé avec le devis.", G1, "", "💶 frais bancaires"],
+    ["Messages tout prêts aux clients", "Confirmation de commande, rappel la veille, merci + lien pour laisser un avis.", G2],
+    ["Fichier des entreprises clientes", "Qui commande quoi et quand, pour leur envoyer le menu et les relancer.", G1]
+  ]},
+  { t: "Papiers, hygiène & obligations", d: "La paperasse qu'on peut simplifier.", q: [
+    ["Allergènes sur chaque plat", "Cochés une fois dans la gestion, affichés sur le site.", G1, "done"],
+    ["Étiquettes des barquettes imprimées automatiquement", "Nom du plat, date limite, allergènes, prix : prêtes à coller, surtout pour le distributeur.", G3, "", "💶 imprimante d'étiquettes"],
+    ["Relevés de températures sur le téléphone", "Frigos et distributeur, 2 touches le matin et le soir, historique prêt en cas de contrôle.", G2],
+    ["Plan de nettoyage avec cases à cocher", "Qui a fait quoi et quand, sans feuille volante.", G1],
+    ["Traçabilité des produits reçus", "Photo de l'étiquette (lot, date) rangée automatiquement par jour.", G1],
+    ["Affichages obligatoires prêts à imprimer", "Allergènes, origine des viandes, prix… toujours à jour.", G1],
+    ["Rappels des échéances", "Contrôles, assurance, entretien du distributeur, formations hygiène : une alerte avant la date.", G1],
+    ["Factures préparées pour ta plateforme de facturation", "Les infos de la commande déjà prêtes : tu n'as plus qu'à valider dans ton outil.", G2]
+  ]},
+  { t: "Instagram, Google & communication", d: "Être visible sans y passer du temps.", q: [
+    ["L'affiche « Plats cuisinés du jour » faite toute seule", "Dans ton style (logo, cadre rouge, surligné jaune) à partir des plats cochés. Tu n'as qu'à partager.", G3],
+    ["Story Instagram du jour automatique", "Le même visuel au format story.", G2],
+    ["Menu de la semaine publié le lundi", "Une affiche « cette semaine chez Yapluka » à partager.", G1],
+    ["Fiche Google Maps à jour", "Horaires, photos et plats du jour publiés aussi sur Google.", G1],
+    ["Réponses aux avis Google préparées", "Un brouillon de réponse pour chaque avis, tu valides.", G1],
+    ["QR code en magasin et sur le distributeur", "Vers les plats du jour, le Click & Collect ou la carte traiteur.", G1],
+    ["Liste de diffusion WhatsApp ou SMS pour les entreprises", "Le menu de la semaine envoyé à tes clients réguliers.", G2],
+    ["Adresse email pro et vrai nom de domaine", "Par exemple contact@yapluka-troyes.fr et yapluka-troyes.fr.", G1, "", "💶 environ 10 à 15 € par an"],
+    ["Page TastyCloud aux couleurs de Yapluka", "Logo, bannière et photos déjà préparés pour ta page Click & Collect.", G1]
+  ]},
+  { t: "Distributeur", d: "Le remplir et le suivre plus facilement.", q: [
+    ["Stock du distributeur affiché en temps réel sur le site", "Possible seulement si la marque du distributeur le permet (à vérifier).", G2],
+    ["La caissière met à jour le distributeur depuis son téléphone", "Disponible / épuisé, sans passer par toi.", G2, "done"],
+    ["Plan de remplissage du distributeur", "Quoi mettre dans quel casier, selon ce qui se vend.", G1],
+    ["Alerte casiers vides ou dates limites proches", "Un message quand il faut recharger ou retirer un produit.", G2]
+  ]},
+  { t: "Équipe & organisation", d: "Que le cuisinier et la caissière puissent avancer sans toi.", q: [
+    ["Un accès à la gestion pour le cuisinier et la caissière", "Chacun voit seulement ce qu'il doit faire.", G3],
+    ["Check-lists d'ouverture et de fermeture", "Ce qu'il faut faire le matin et le soir, coché sur le téléphone.", G2],
+    ["Planning de l'équipe et des congés", "Qui travaille quand, visible par tous.", G1],
+    ["Messages de passation", "Le soir, ce qu'il faut savoir pour le lendemain (commandes, ruptures, livraisons).", G1]
+  ]},
+  { t: "Clients & ventes", d: "Faire revenir les clients.", q: [
+    ["Carte de fidélité digitale", "Le 10e plat offert, sans carte en carton.", G1],
+    ["Commandes groupées pour les bureaux", "Un collègue fait la commande pour tout son étage.", G1],
+    ["Petit sondage de satisfaction", "Quels plats les clients aimeraient revoir.", G1],
+    ["Tableau des ventes", "Ce qui se vend le mieux, par jour et par plat (si ta caisse peut l'exporter).", G1]
+  ]},
+  { t: "Assistant Claude", d: "Pour tout le reste.", q: [
+    ["Rédiger tes messages et mails", "Réponses aux clients, aux fournisseurs, annonces… tu dictes l'idée, ça écrit.", G2],
+    ["Préparer tes posts et textes", "Légendes Instagram, textes du site, flyers.", G1],
+    ["Questions fréquentes sur le site", "Horaires, allergènes, commandes : moins d'appels pour rien.", G1]
+  ]}
+];
+
+let n = 0; CATS.forEach(c => c.q.forEach(q => q.id = ++n));
+const KEY = "yapluka-questionnaire";
+let R = {}; try { R = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+$("#list").innerHTML = CATS.map(c => `
+  <section class="cat"><h2>${esc(c.t)}</h2><p>${esc(c.d)}</p>
+  ${c.q.map(([titre, desc, gain, done, cost]) => {
+    const id = c.q.find(x => x[0] === titre).id, a = R[id] || {};
+    return `<div class="q ${a.v || ""}" data-id="${id}">
+      <h3><span class="num">${id}.</span>${esc(titre)}</h3>
+      <p>${esc(desc)}</p>
+      <div class="meta">${done ? `<span class="done">✅ Déjà prêt</span>` : ""}<span class="gain">${gain}</span>${cost ? `<span class="cost">${esc(cost)}</span>` : ""}</div>
+      <div class="ans">${[["oui", done ? "On garde" : "Oui"], ["non", "Non"], ["plus", "Plus tard"]].map(([v, l]) => `<button type="button" data-v="${v}" class="${a.v === v ? "on" : ""}">${l}</button>`).join("")}</div>
+      <input class="note ${a.n ? "has" : ""}" placeholder="Un petit mot ? (facultatif)" value="${esc(a.n || "")}">
+    </div>`;
+  }).join("")}</section>`).join("");
+
+function maj() {
+  const done = Object.values(R).filter(a => a.v).length;
+  $("#count").textContent = `${done} / ${n}`;
+  $("#barFill").style.width = (done / n * 100) + "%";
+  const c = v => Object.values(R).filter(a => a.v === v).length;
+  $("#resume").textContent = `${c("oui")} oui · ${c("plus")} plus tard · ${c("non")} non${done < n ? ` · ${n - done} sans réponse` : ""}`;
+  $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(texte());
+}
+function texte() {
+  const lines = [`Questionnaire Yapluka${$("#qui").value ? " de " + $("#qui").value : ""}`, ""];
+  const sect = (v, titre) => {
+    const its = CATS.flatMap(c => c.q).filter(q => (R[q.id] || {}).v === v);
+    if (!its.length) return;
+    lines.push(titre);
+    its.forEach(q => lines.push(`- ${q.id}. ${q[0]}${R[q.id].n ? " (" + R[q.id].n + ")" : ""}`));
+    lines.push("");
+  };
+  sect("oui", "✅ OUI"); sect("plus", "⏳ PLUS TARD"); sect("non", "❌ NON");
+  if ($("#libre").value.trim()) lines.push("💬 Autres idées : " + $("#libre").value.trim());
+  return lines.join("\n");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".ans button"); if (!b) return;
+  const q = b.closest(".q"), id = q.dataset.id;
+  R[id] = { ...(R[id] || {}), v: R[id]?.v === b.dataset.v ? "" : b.dataset.v };
+  q.className = "q " + (R[id].v || "");
+  q.querySelectorAll(".ans button").forEach(x => x.classList.toggle("on", x.dataset.v === R[id].v));
+  save(); maj();
+});
+document.addEventListener("input", e => {
+  if (e.target.classList.contains("note")) { const id = e.target.closest(".q").dataset.id; R[id] = { ...(R[id] || {}), n: e.target.value }; save(); }
+  if (e.target.id === "libre" || e.target.id === "qui") { R._libre = $("#libre").value; R._qui = $("#qui").value; save(); }
+  maj();
+});
+$("#libre").value = R._libre || ""; $("#qui").value = R._qui || "";
+
+const toast = t => { $("#toast").textContent = t; $("#toast").classList.add("show"); setTimeout(() => $("#toast").classList.remove("show"), 1800); };
+$("#copy").onclick = async () => { try { await navigator.clipboard.writeText(texte()); toast("Réponses copiées ✓"); } catch (e) { toast("Copie impossible"); } };
+$("#print").onclick = () => window.print();
+maj();
+}
+</script>
+</body>
+</html>
