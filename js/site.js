@@ -140,8 +140,7 @@ function renderDistrib() {
 function ouvrirCasier(n) {
   const bg = document.createElement("div");
   bg.className = "zoom-bg";
-  bg.innerHTML = `<div class="zoom" role="dialog" aria-modal="true"><button class="zoom-x" aria-label="Fermer">✕</button>${ficheCasier(state, n)}
-    <div class="zoom-actions"><a class="btn btn-accent btn-block" href="${esc(state.settings.clickCollectUrl || "#jour")}" target="_blank" rel="noopener">Commander en Click & Collect</a></div></div>`;
+  bg.innerHTML = `<div class="zoom" role="dialog" aria-modal="true"><button class="zoom-x" aria-label="Fermer">✕</button>${ficheCasier(state, n)}</div>`;
   const close = () => bg.remove();
   bg.addEventListener("click", e => { if (e.target === bg || e.target.closest(".zoom-x")) close(); });
   document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
