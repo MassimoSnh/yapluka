@@ -1,0 +1,145 @@
+// Couche de données : Firebase (en ligne) ou navigateur (mode démo)
+import { firebaseConfig, aiModel } from "./config.js";
+import { DEFAULT_SETTINGS, DEFAULT_ITEMS, DEFAULT_TRAITEUR } from "./seed.js";
+
+const DEMO = !firebaseConfig.apiKey;
+const LS_KEY = "yapluka-demo-v4";
+const LS_AUTH = "yapluka-demo-auth";
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ── MODE DÉMO ───────────────────────────────────────────────
+function demoStore() {
+  const listeners = new Set();
+  const demandeListeners = new Set();
+  const authListeners = new Set();
+  const chan = "BroadcastChannel" in window ? new BroadcastChannel("yapluka") : null;
+
+  const load = () => {
+    try {
+      const d = JSON.parse(localStorage.getItem(LS_KEY));
+      if (d && d.settings) return d;
+    } catch (e) {}
+    return { settings: { ...DEFAULT_SETTINGS }, items: DEFAULT_ITEMS.map(x => ({ ...x })), traiteur: DEFAULT_TRAITEUR.map(x => ({ ...x })), demandes: [] };
+  };
+  let db = load();
+  const emit = () => {
+    const snap = { settings: { ...DEFAULT_SETTINGS, ...db.settings }, items: [...db.items], traiteur: [...db.traiteur] };
+    listeners.forEach(cb => cb(snap));
+    demandeListeners.forEach(cb => cb([...db.demandes].sort((a, b) => b.creeLe - a.creeLe)));
+  };
+  const save = () => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) { alert("Mémoire du navigateur pleine : utilise des photos plus légères."); }
+    chan && chan.postMessage("maj");
+    emit();
+  };
+  const reload = () => { db = load(); emit(); };
+  chan && (chan.onmessage = reload);
+  window.addEventListener("storage", e => e.key === LS_KEY && reload());
+
+  const upsert = (arr, obj) => {
+    const i = db[arr].findIndex(x => x.id === obj.id);
+    if (!obj.id) obj.id = uid();
+    if (i >= 0) db[arr][i] = obj; else db[arr].push(obj);
+  };
+
+  return {
+    mode: "demo",
+    subscribe(cb) { listeners.add(cb); setTimeout(emit, 0); return () => listeners.delete(cb); },
+    async saveItem(item) { upsert("items", { ...item }); if (item.auDistributeur) db.settings.majDistributeur = Date.now(); save(); },
+    async deleteItem(id) { db.items = db.items.filter(x => x.id !== id); save(); },
+    async saveTraiteur(f) { upsert("traiteur", { ...f }); save(); },
+    async deleteTraiteur(id) { db.traiteur = db.traiteur.filter(x => x.id !== id); save(); },
+    async saveSettings(p) { db.settings = { ...db.settings, ...p }; save(); },
+    async touchDistributeur() { db.settings.majDistributeur = Date.now(); save(); },
+    async addDemande(d) { db.demandes.push({ ...d, id: uid(), creeLe: Date.now(), lu: false }); save(); },
+    subscribeDemandes(cb) { demandeListeners.add(cb); setTimeout(emit, 0); return () => demandeListeners.delete(cb); },
+    async updateDemande(id, p) { db.demandes = db.demandes.map(x => x.id === id ? { ...x, ...p } : x); save(); },
+    async deleteDemande(id) { db.demandes = db.demandes.filter(x => x.id !== id); save(); },
+    async seed() { db = { settings: { ...DEFAULT_SETTINGS }, items: DEFAULT_ITEMS.map(x => ({ ...x })), traiteur: DEFAULT_TRAITEUR.map(x => ({ ...x })), demandes: db.demandes }; save(); },
+    onAuth(cb) { authListeners.add(cb); cb(localStorage.getItem(LS_AUTH) ? { email: "demo" } : null); },
+    async login() { localStorage.setItem(LS_AUTH, "1"); authListeners.forEach(cb => cb({ email: "demo" })); },
+    async logout() { localStorage.removeItem(LS_AUTH); authListeners.forEach(cb => cb(null)); },
+    async resetPassword() {},
+    async lireListe() { throw new Error("demo"); }
+  };
+}
+
+// ── MODE FIREBASE ───────────────────────────────────────────
+async function firebaseStore() {
+  const V = "13.4.0";
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const au = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const app = initializeApp(firebaseConfig);
+  const db = fs.getFirestore(app);
+  const auth = au.getAuth(app);
+  const { doc, collection, onSnapshot, setDoc, deleteDoc, addDoc, updateDoc, writeBatch, serverTimestamp, query, orderBy } = fs;
+  const settingsRef = doc(db, "site", "settings");
+
+  return {
+    mode: "firebase",
+    subscribe(cb) {
+      const state = { settings: { ...DEFAULT_SETTINGS }, items: [], traiteur: [] };
+      const flags = {};
+      const check = () => {
+        if (flags.s && flags.i && flags.t) cb({ settings: state.settings, items: [...state.items], traiteur: [...state.traiteur] });
+      };
+      const u1 = onSnapshot(settingsRef, s => { state.settings = { ...DEFAULT_SETTINGS, ...(s.data() || {}) }; flags.s = 1; check(); });
+      const u2 = onSnapshot(collection(db, "items"), s => { state.items = s.docs.map(d => ({ ...d.data(), id: d.id })); flags.i = 1; check(); });
+      const u3 = onSnapshot(collection(db, "traiteur"), s => { state.traiteur = s.docs.map(d => ({ ...d.data(), id: d.id })); flags.t = 1; check(); });
+      return () => { u1(); u2(); u3(); };
+    },
+    async saveItem(item) {
+      const { id, ...data } = item;
+      const ref = id ? doc(db, "items", id) : doc(collection(db, "items"));
+      await setDoc(ref, data);
+      if (item.auDistributeur) await setDoc(settingsRef, { majDistributeur: Date.now() }, { merge: true });
+    },
+    async deleteItem(id) { await deleteDoc(doc(db, "items", id)); },
+    async saveTraiteur(f) {
+      const { id, ...data } = f;
+      await setDoc(id ? doc(db, "traiteur", id) : doc(collection(db, "traiteur")), data);
+    },
+    async deleteTraiteur(id) { await deleteDoc(doc(db, "traiteur", id)); },
+    async saveSettings(p) { await setDoc(settingsRef, p, { merge: true }); },
+    async touchDistributeur() { await setDoc(settingsRef, { majDistributeur: Date.now() }, { merge: true }); },
+    async addDemande(d) { await addDoc(collection(db, "demandes"), { ...d, creeLe: Date.now(), lu: false }); },
+    subscribeDemandes(cb) {
+      return onSnapshot(query(collection(db, "demandes"), orderBy("creeLe", "desc")), s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))));
+    },
+    async updateDemande(id, p) { await updateDoc(doc(db, "demandes", id), p); },
+    async deleteDemande(id) { await deleteDoc(doc(db, "demandes", id)); },
+    async seed() {
+      const b = writeBatch(db);
+      b.set(settingsRef, { ...DEFAULT_SETTINGS }, { merge: true });
+      DEFAULT_ITEMS.forEach(({ id, ...x }) => b.set(doc(collection(db, "items")), x));
+      DEFAULT_TRAITEUR.forEach(({ id, ...x }) => b.set(doc(collection(db, "traiteur")), x));
+      await b.commit();
+    },
+    onAuth(cb) { au.onAuthStateChanged(auth, cb); },
+    async login(email, pw) { await au.signInWithEmailAndPassword(auth, email, pw); },
+    async logout() { await au.signOut(auth); },
+    async resetPassword(email) { await au.sendPasswordResetEmail(auth, email); },
+    // Lit une photo de liste de plats avec Gemini et renvoie [{ nom, prix }]
+    async lireListe(dataUrl) {
+      const { getAI, getGenerativeModel, GoogleAIBackend } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
+      const ai = getAI(app, { backend: new GoogleAIBackend() });
+      const model = getGenerativeModel(ai, { model: aiModel, generationConfig: { responseMimeType: "application/json", temperature: 0 } });
+      const [head, data] = dataUrl.split(",");
+      const prompt = `Cette photo montre une liste de plats d'un restaurant-traiteur français, souvent écrite à la main, avec un prix à côté de chaque plat.
+Recopie chaque plat avec son prix. Corrige l'orthographe évidente des noms de plats, mais n'invente rien.
+Réponds uniquement en JSON : {"plats":[{"nom":"Hachis parmentier","prix":9.8}]}. Le prix est un nombre en euros (9,80 € → 9.8). Si un prix est illisible ou absent, mets null. Ignore les titres, dates et lignes qui ne sont pas des plats.`;
+      const res = await model.generateContent([prompt, { inlineData: { data, mimeType: head.match(/:(.*?);/)[1] } }]);
+      const json = JSON.parse(res.response.text().replace(/^```json|```$/g, "").trim());
+      return (json.plats || []).filter(p => p && p.nom).map(p => ({ nom: String(p.nom).trim(), prix: typeof p.prix === "number" ? p.prix : null }));
+    }
+  };
+}
+
+export const storePromise = DEMO ? Promise.resolve(demoStore()) : firebaseStore();
+
+// ── Utilitaires partagés ────────────────────────────────────
+export const euro = (n) => (Number(n) || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const byOrder = (a, b) => (a.ordre ?? 0) - (b.ordre ?? 0);

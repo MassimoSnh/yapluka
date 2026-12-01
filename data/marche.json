@@ -1,0 +1,107 @@
+{
+  "majLe": "2026-12-01",
+  "zone": "Saint-André-les-Vergers et Troyes",
+  "note": "Prix relevés en ligne (cartes, guides, avis). Fourchette conseillée = estimation pour un plat à emporter.",
+  "references": [
+    {
+      "id": "poisson",
+      "label": "Plat poisson",
+      "motsCles": ["saumon", "grenadier", "cabillaud", "colin", "poisson", "thon", "fruits de mer", "crevette", "lieu", "merlu"],
+      "categories": [],
+      "min": 6.9, "max": 13.5, "conseilMin": 10.5, "conseilMax": 10.9,
+      "exemples": [
+        { "nom": "Bouillon Marcel (sur place)", "prix": "13,50 €", "detail": "escalope de saumon, beurre blanc" },
+        { "nom": "Bouillon Marcel (sur place)", "prix": "6,90 €", "detail": "½ fish and chips" }
+      ]
+    },
+    {
+      "id": "viande",
+      "label": "Plat viande ou volaille",
+      "motsCles": ["choucroute", "mafe", "poulet", "volaille", "dinde", "sot l y laisse", "boudin", "bourguignon", "endive", "jambon", "porc", "veau", "canard", "andouillette", "saucisse", "blanquette", "emince", "parmentier", "hachis"],
+      "categories": ["plats"],
+      "min": 6, "max": 12.9, "conseilMin": 9.5, "conseilMax": 9.9,
+      "exemples": [
+        { "nom": "Délices Lin, Troyes (à emporter)", "prix": "dès 6 €", "detail": "plats asiatiques" },
+        { "nom": "Let's Eat, Troyes", "prix": "8 €", "detail": "plat du jour" },
+        { "nom": "Bouillon Marcel (sur place)", "prix": "10,90 €", "detail": "escalope de poulet, purée" },
+        { "nom": "Bouillon Marcel (sur place)", "prix": "12,90 €", "detail": "bœuf bourguignon" }
+      ]
+    },
+    {
+      "id": "simple",
+      "label": "Plat simple (pâtes, gratin, végé)",
+      "motsCles": ["lasagne", "carbonara", "chili", "tagliatelle", "tortellini", "spaghetti", "boulette", "nouille", "curry", "rougail", "penne", "pates", "gnocchi", "risotto", "vegetarien", "legumes"],
+      "categories": [],
+      "min": 6, "max": 12.9, "conseilMin": 8.5, "conseilMax": 8.9,
+      "exemples": [
+        { "nom": "Délices Lin, Troyes (à emporter)", "prix": "dès 6 €", "detail": "" },
+        { "nom": "Let's Eat, Troyes", "prix": "8 €", "detail": "plat du jour" },
+        { "nom": "Enka, Troyes (à emporter)", "prix": "11 €", "detail": "gnocchi tomate" },
+        { "nom": "Bouillon Marcel (sur place)", "prix": "12,90 €", "detail": "coquillettes jambon-comté" }
+      ]
+    },
+    {
+      "id": "salade",
+      "label": "Salade / bowl",
+      "motsCles": ["salade", "bowl", "cesar", "poke", "taboule"],
+      "categories": [],
+      "min": 7.9, "max": 12, "conseilMin": 7.5, "conseilMax": 8.5,
+      "exemples": [
+        { "nom": "Enka, Troyes (à emporter)", "prix": "8,90 €", "detail": "salade César, menu du jour" },
+        { "nom": "Pokawa, Troyes", "prix": "dès 7,90 €", "detail": "poke bowl" }
+      ]
+    },
+    {
+      "id": "sandwich",
+      "label": "Sandwich / snacking",
+      "motsCles": ["sandwich", "panini", "wrap", "croque", "quiche", "focaccia", "bagnat", "club"],
+      "categories": ["snacking"],
+      "min": 3.9, "max": 9.5, "conseilMin": 4.5, "conseilMax": 5.5,
+      "exemples": [
+        { "nom": "Boulangerie, Saint-André (avis client)", "prix": "3,90 €", "detail": "petit sandwich" },
+        { "nom": "Bouillon Marcel (sur place)", "prix": "4,50 €", "detail": "quiche lorraine" },
+        { "nom": "Enka, Troyes", "prix": "9,50 €", "detail": "focaccia + boisson" }
+      ]
+    },
+    {
+      "id": "dessert",
+      "label": "Dessert",
+      "motsCles": ["tarte", "fondant", "mousse", "ananas", "fromage blanc", "crumble", "cookie", "gateau", "brownie", "flan", "creme", "chou", "fruit", "compote", "riz au lait"],
+      "categories": ["desserts"],
+      "min": 2.9, "max": 4.9, "conseilMin": 2.8, "conseilMax": 3.5,
+      "exemples": [
+        { "nom": "Bouillon Marcel (sur place)", "prix": "3,90 €", "detail": "mousse au chocolat" },
+        { "nom": "Bouillon Marcel (sur place)", "prix": "3,90 €", "detail": "quart d'ananas frais" },
+        { "nom": "Bouillon Marcel (sur place)", "prix": "4,50 €", "detail": "crumble aux pommes" }
+      ]
+    },
+    {
+      "id": "formule",
+      "label": "Formule plat + dessert + boisson",
+      "motsCles": ["formule", "menu"],
+      "categories": [],
+      "min": 12, "max": 19, "conseilMin": 12, "conseilMax": 12.9,
+      "exemples": [
+        { "nom": "Coup de Baguette, 96 av. d'Echenilly (avis client)", "prix": "12 €", "detail": "plat, pain, dessert, boisson" }
+      ]
+    },
+    {
+      "id": "plateau",
+      "label": "Plateau-repas / buffet traiteur (par pers.)",
+      "motsCles": ["plateau", "buffet", "cocktail", "petit-dejeuner", "petit dejeuner"],
+      "categories": ["traiteur"],
+      "min": 13, "max": 22, "conseilMin": 16, "conseilMax": 19,
+      "exemples": [
+        { "nom": "Traiteurs plateaux-repas de Troyes", "prix": "13 à 22 €", "detail": "prix minimum par personne" }
+      ]
+    },
+    {
+      "id": "cafe",
+      "label": "Café",
+      "motsCles": ["cafe", "expresso", "the"],
+      "categories": ["boissons"],
+      "min": 1.5, "max": 2, "conseilMin": 1.5, "conseilMax": 1.8,
+      "exemples": []
+    }
+  ]
+}

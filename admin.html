@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <title>Yapluka · Gestion</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#A3161D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Yapluka">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23B0161E'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23FBF6EE' font-family='Arial Black,Arial' font-weight='900'>Y</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- CONNEXION -->
+<section class="login" id="login" hidden>
+  <div class="login-box">
+    <img src="img/logo.png" alt="Yapluka" style="width:220px;margin:0 auto 18px;display:block">
+    <h1>Bonjour Cécile 👋</h1>
+    <p>Connecte-toi pour modifier le site.</p>
+    <form id="loginForm">
+      <input type="email" name="email" placeholder="Email" autocomplete="username" required>
+      <input type="password" name="pw" placeholder="Mot de passe" autocomplete="current-password" required>
+      <button class="btn primary big" type="submit">Se connecter</button>
+      <p class="err" id="loginErr"></p>
+      <button class="link" type="button" id="forgot">Mot de passe oublié ?</button>
+    </form>
+    <button class="btn primary big" id="demoLogin" hidden>Entrer (mode démo)</button>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div>
+      <p class="top-date" id="topDate"></p>
+      <h1 id="topTitle">Aujourd'hui</h1>
+    </div>
+    <a class="chip-link" href="index.html" target="_blank">Voir le site ↗</a>
+  </header>
+  <div class="demo-banner" id="demoBanner" hidden>Mode démo · enregistré sur cet appareil uniquement</div>
+
+  <main class="views">
+    <!-- AUJOURD'HUI -->
+    <section class="view" data-view="jour">
+      <div class="panel">
+        <div class="row-between">
+          <h2>Message en haut du site</h2>
+          <label class="switch"><input type="checkbox" id="annonceOn"><i></i></label>
+        </div>
+        <input class="field" id="annonceTxt" placeholder="Ex : Fermé exceptionnellement le 24/12">
+      </div>
+
+      <div class="row-between sec-title">
+        <h2>Plats du jour</h2>
+        <button class="btn small" id="pickJour">+ Choisir</button>
+      </div>
+      <ul class="list" id="jourList"></ul>
+
+      <button class="btn soft wide" id="importJour">📷 Ajouter depuis une liste (photo)</button>
+
+      <div class="quick">
+        <button class="btn soft" id="allStock">✅ Tout remettre en stock</button>
+        <button class="btn soft" id="newDay">🌅 Nouvelle journée</button>
+      </div>
+      <p class="hint">« Nouvelle journée » remet tout en stock et vide les plats du jour, pour repartir de zéro le matin.</p>
+    </section>
+
+    <!-- CARTE -->
+    <section class="view" data-view="carte" hidden>
+      <button class="btn soft wide" id="importCarte" style="margin:0 0 12px">📷 Ajouter ou mettre à jour depuis une liste (photo)</button>
+      <input class="field search" id="search" type="search" placeholder="🔍 Rechercher un plat">
+      <div class="chips scroll" id="catFilter"></div>
+      <ul class="list" id="carteList"></ul>
+    </section>
+
+    <!-- DISTRIBUTEUR -->
+    <section class="view" data-view="distrib" hidden>
+      <p class="hint top-hint">Touche un produit pour le passer en <b>épuisé</b> ou <b>disponible</b>. Le site affiche l'heure de la dernière mise à jour.</p>
+      <ul class="list big-toggles" id="distribList"></ul>
+      <button class="btn soft wide" id="pickDistrib">+ Mettre un plat de la carte au distributeur</button>
+    </section>
+
+    <!-- TRAITEUR -->
+    <section class="view" data-view="traiteur" hidden>
+      <h2 class="sec-title">Demandes de devis</h2>
+      <ul class="list" id="demandes"></ul>
+      <div class="row-between sec-title">
+        <h2>Formules traiteur</h2>
+        <button class="btn small" id="addFormule">+ Ajouter</button>
+      </div>
+      <ul class="list" id="formuleList"></ul>
+    </section>
+
+    <!-- RÉGLAGES -->
+    <section class="view" data-view="reglages" hidden>
+      <form id="settingsForm" class="settings">
+        <div class="panel">
+          <h2>Accueil du site</h2>
+          <label>Grande phrase d'accroche<input class="field" name="slogan"></label>
+          <label>Texte de présentation<textarea class="field" name="intro" rows="4"></textarea></label>
+          <label>Photo d'accueil (ronde)</label>
+          <div class="photo-pick round" id="heroPick"><span>📷 Ajouter une photo</span></div>
+          <button type="button" class="link danger" id="heroRemove">Retirer la photo</button>
+        </div>
+        <div class="panel">
+          <h2>Horaires de la boutique</h2>
+          <div id="horairesEdit"></div>
+        </div>
+        <div class="panel">
+          <h2>Distributeur</h2>
+          <label>Texte affiché<textarea class="field" name="distributeurTexte" rows="3"></textarea></label>
+        </div>
+        <div class="panel">
+          <h2>📩 Être prévenue des demandes</h2>
+          <label>Email qui reçoit chaque nouvelle demande de devis<input class="field" name="emailNotif" type="email" placeholder="ton.email@exemple.fr"></label>
+          <p class="hint" style="margin:0">Astuce : active les notifications de cette boîte mail sur ton téléphone pour être prévenue tout de suite. La première fois, un email « Activate » arrive : il suffit de cliquer dessus une fois.</p>
+        </div>
+        <div class="panel">
+          <h2>Contact</h2>
+          <label>Téléphone<input class="field" name="telephone" inputmode="tel"></label>
+          <label>Email<input class="field" name="email" type="email"></label>
+          <label>Adresse<input class="field" name="adresse"></label>
+          <label>Code postal et ville<input class="field" name="ville"></label>
+          <label>Lien Instagram<input class="field" name="instagram"></label>
+          <label>Lien Facebook<input class="field" name="facebook"></label>
+        </div>
+        <div class="panel">
+          <h2>Catégories de la carte</h2>
+          <div id="catsEdit"></div>
+          <button type="button" class="btn soft small" id="addCat">+ Nouvelle catégorie</button>
+        </div>
+        <button class="btn primary big sticky-save" type="submit">Enregistrer les réglages</button>
+      </form>
+      <div class="panel">
+        <button class="btn soft wide" id="logout">Se déconnecter</button>
+        <button class="link" id="seedBtn">Remettre les exemples de départ</button>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Ajouter un plat">＋</button>
+
+  <nav class="tabbar">
+    <button data-tab="jour" class="active"><span>☀️</span>Aujourd'hui</button>
+    <button data-tab="carte"><span>🍽️</span>Carte</button>
+    <button data-tab="distrib"><span>🏪</span>Distributeur</button>
+    <button data-tab="traiteur"><span>💼</span>Traiteur<em class="badge" id="badge" hidden></em></button>
+    <button data-tab="reglages"><span>⚙️</span>Réglages</button>
+  </nav>
+</div>
+
+<!-- FEUILLE D'ÉDITION -->
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<div class="sheet" id="sheet" hidden>
+  <div class="grab"></div>
+  <div id="sheetBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" accept="image/*" id="fileInput" hidden>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

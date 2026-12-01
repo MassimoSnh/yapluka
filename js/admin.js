@@ -1,0 +1,498 @@
+import { storePromise, euro, esc, byOrder } from "./store.js";
+import { CATEGORIES, TAGS, ALLERGENES } from "./seed.js";
+import { iconFor } from "./icons.js";
+import { loadMarche, trouverRef, carteMarche } from "./marche.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = await storePromise;
+
+let S = null;            // état courant { settings, items, traiteur }
+let demandes = [];
+let tab = "jour";
+let filterCat = "tout";
+let started = false;
+let MARCHE = null;
+loadMarche().then(m => MARCHE = m);
+
+const TITLES = { jour: "Aujourd'hui", carte: "La carte", distrib: "Distributeur", traiteur: "Traiteur", reglages: "Réglages" };
+const cats = () => (S?.settings.categories?.length ? S.settings.categories : CATEGORIES);
+const catOf = (id) => cats().find(c => c.id === id) || { nom: "Autres", couleur: "#F4EBDD" };
+const parsePrix = (v) => Math.round(parseFloat(String(v).replace(",", ".").replace(/[^\d.]/g, "")) * 100) / 100 || 0;
+
+/* ───────── Toast ───────── */
+let tt;
+function toast(msg = "Enregistré ✓") {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800);
+}
+async function run(fn, msg) {
+  try { await fn(); toast(msg); } catch (e) { console.error(e); toast("⚠️ Oups, pas enregistré. Vérifie la connexion."); }
+}
+
+/* ───────── Connexion ───────── */
+if (store.mode === "demo") {
+  $("#loginForm").hidden = true; $("#demoLogin").hidden = false; $("#demoBanner").hidden = false;
+  $(".login p").textContent = "Mode démo : aucun mot de passe nécessaire.";
+}
+$("#demoLogin").onclick = () => store.login();
+$("#loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  $("#loginErr").textContent = "";
+  try { await store.login(f.get("email"), f.get("pw")); }
+  catch { $("#loginErr").textContent = "Email ou mot de passe incorrect."; }
+};
+$("#forgot").onclick = async () => {
+  const email = $("#loginForm [name=email]").value;
+  if (!email) { $("#loginErr").textContent = "Écris d'abord ton email ci-dessus."; return; }
+  try { await store.resetPassword(email); $("#loginErr").textContent = "Un email de réinitialisation t'a été envoyé."; }
+  catch { $("#loginErr").textContent = "Impossible d'envoyer l'email."; }
+};
+
+store.onAuth(user => {
+  $("#login").hidden = !!user; $("#app").hidden = !user;
+  if (user && !started) {
+    started = true;
+    store.subscribe(s => { S = s; renderAll(); });
+    store.subscribeDemandes(d => { demandes = d; renderDemandes(); });
+  }
+});
+
+/* ───────── Onglets ───────── */
+$$(".tabbar button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+function setTab(t) {
+  tab = t;
+  $$(".tabbar button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  $$(".view").forEach(v => v.hidden = v.dataset.view !== t);
+  $("#topTitle").textContent = TITLES[t];
+  $("#fab").hidden = !(t === "carte" || t === "jour" || t === "distrib");
+  scrollTo(0, 0);
+}
+$("#topDate").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+/* ───────── Rendu ───────── */
+const thumb = (it) => `<div class="thumb" style="--c:${catOf(it.categorie).couleur};${it.image ? `background-image:url('${it.image}')` : ""}">${it.image ? "" : iconFor(it.categorie)}</div>`;
+
+function row(it, right) {
+  return `<li class="row ${it.dispo === false ? "out" : ""}" data-id="${it.id}">
+    ${thumb(it)}
+    <div class="r-main" data-edit="${it.id}">
+      <div class="r-name">${esc(it.nom)}</div>
+      <div class="r-sub"><span class="r-price">${euro(it.prix)}</span>
+        ${it.dispo === false ? `<span class="pill red">Épuisé</span>` : ""}
+        ${it.duJour ? `<span class="pill">⭐ du jour</span>` : ""}
+        ${it.auDistributeur ? `<span class="pill green">Distrib.</span>` : ""}
+        ${it.surCarte === false ? `<span class="pill">Hors carte</span>` : ""}
+        ${!Array.isArray(it.allergenes) ? `<span class="pill warn">Allergènes à renseigner</span>` : ""}
+      </div>
+    </div>
+    <div class="r-actions">${right(it)}</div>
+  </li>`;
+}
+const dispoSwitch = (it) => `<label class="switch" title="Disponible"><input type="checkbox" data-dispo="${it.id}" ${it.dispo !== false ? "checked" : ""}><i></i></label>`;
+
+function renderAll() {
+  if (!S) return;
+  const s = S.settings;
+  // Aujourd'hui
+  if (document.activeElement !== $("#annonceTxt")) $("#annonceTxt").value = s.annonce?.texte || "";
+  $("#annonceOn").checked = !!s.annonce?.actif;
+  const jour = S.items.filter(i => i.duJour).sort(byOrder);
+  $("#jourList").innerHTML = jour.length ? jour.map(i => row(i, it => `<button class="star on" data-star="${it.id}" aria-label="Retirer des plats du jour">⭐</button>${dispoSwitch(it)}`)).join("")
+    : `<li class="empty">Aucun plat du jour.<br>Touche « + Choisir » pour en ajouter.</li>`;
+
+  // Carte
+  $("#catFilter").innerHTML = [`<button class="chip ${filterCat === "tout" ? "on" : ""}" data-f="tout">Tout (${S.items.length})</button>`,
+    ...cats().map(c => `<button class="chip ${filterCat === c.id ? "on" : ""}" data-f="${c.id}">${esc(c.nom)}</button>`)].join("");
+  renderCarte();
+
+  // Distributeur
+  const dist = S.items.filter(i => i.auDistributeur).sort(byOrder);
+  $("#distribList").innerHTML = dist.length ? dist.map(i => row(i, it => `<button class="state-btn" data-toggle="${it.id}">${it.dispo === false ? "✕ Épuisé" : "✓ Disponible"}</button>`)).join("")
+    : `<li class="empty">Rien au distributeur pour l'instant.</li>`;
+
+  // Traiteur
+  $("#formuleList").innerHTML = [...S.traiteur].sort(byOrder).map(f => `
+    <li class="row" data-id="${f.id}">
+      <div class="thumb" style="--c:#CFE3D0;${f.image ? `background-image:url('${f.image}')` : ""}">${f.image ? "" : iconFor("traiteur")}</div>
+      <div class="r-main" data-editf="${f.id}"><div class="r-name">${esc(f.nom)}</div><div class="r-sub"><span class="r-price">${euro(f.prix)}</span> ${esc(f.unite || "")}</div></div>
+      <div class="r-actions"><span style="font-size:20px;color:var(--ink-2)">›</span></div>
+    </li>`).join("") || `<li class="empty">Aucune formule.</li>`;
+
+  renderSettings();
+}
+
+function renderCarte() {
+  const q = $("#search").value.trim().toLowerCase();
+  const list = S.items.filter(i => (filterCat === "tout" || i.categorie === filterCat) && (!q || i.nom.toLowerCase().includes(q)));
+  const groups = (filterCat === "tout" ? [...cats(), { id: "__", nom: "Autres" }] : cats().filter(c => c.id === filterCat))
+    .map(c => ({ c, its: list.filter(i => c.id === "__" ? !cats().find(x => x.id === i.categorie) : i.categorie === c.id).sort(byOrder) }))
+    .filter(g => g.its.length);
+  $("#carteList").innerHTML = groups.length ? groups.map(g => `
+    <li><h2 class="sec-title" style="margin-top:14px">${esc(g.c.nom)}</h2></li>
+    ${g.its.map(i => row(i, it => `<button class="star ${it.duJour ? "on" : ""}" data-star="${it.id}" aria-label="Plat du jour">⭐</button>${dispoSwitch(it)}`)).join("")}`).join("")
+    : `<li class="empty">Aucun plat trouvé.</li>`;
+}
+
+let lastNb = null;
+function renderDemandes() {
+  const nb = demandes.filter(d => !d.lu).length;
+  if (lastNb !== null && nb > lastNb) { toast("📩 Nouvelle demande de devis !"); navigator.vibrate?.([120, 60, 120]); }
+  lastNb = nb;
+  document.title = (nb ? `(${nb}) ` : "") + "Yapluka · Gestion";
+  $("#badge").hidden = !nb; $("#badge").textContent = nb;
+  $("#demandes").innerHTML = demandes.length ? demandes.map(d => `
+    <li class="demande ${d.lu ? "" : "new"}">
+      <div class="d-head"><span>${esc(d.nom)}${d.societe ? ` · ${esc(d.societe)}` : ""}</span><small>${new Date(d.creeLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></div>
+      <div class="d-meta">${d.date ? `📅 ${new Date(d.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" })} · ` : ""}${d.personnes ? `👥 ${esc(d.personnes)} pers. · ` : ""}${esc(d.formule || "Formule à définir")}</div>
+      ${d.message ? `<div class="d-msg">${esc(d.message)}</div>` : ""}
+      <div class="d-actions">
+        ${d.tel ? `<a class="btn small" href="tel:${esc(d.tel)}">📞 Appeler</a>` : ""}
+        ${d.email ? `<a class="btn small soft" href="mailto:${esc(d.email)}?subject=${encodeURIComponent("Votre demande de devis Yapluka")}">✉️ Répondre</a>` : ""}
+        ${d.lu ? "" : `<button class="btn small soft" data-lu="${d.id}">Marquer traité</button>`}
+        <button class="btn small danger" data-deld="${d.id}">Supprimer</button>
+      </div>
+    </li>`).join("") : `<li class="empty">Pas encore de demande. Elles arrivent ici quand un client remplit le formulaire du site.</li>`;
+}
+
+function renderSettings() {
+  const f = $("#settingsForm"), s = S.settings;
+  if (f.contains(document.activeElement) || f.dataset.dirty) return; // ne pas écraser une saisie en cours
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook"].forEach(k => f.elements[k].value = s[k] || "");
+  setPhoto($("#heroPick"), s.heroImage);
+  $("#horairesEdit").innerHTML = s.horaires.map((h, i) => `
+    <div class="h-row ${h.ouvert ? "" : "off"}" data-i="${i}">
+      <strong>${h.jour}</strong>
+      <label class="switch"><input type="checkbox" data-h="ouvert" ${h.ouvert ? "checked" : ""}><i></i></label>
+      <div class="times"><input type="time" data-h="debut" value="${h.debut}"> à <input type="time" data-h="fin" value="${h.fin}"></div>
+      <input class="field closed-note" data-h="note" value="${esc(h.note || "")}" placeholder="Fermé (ou ex : retrait traiteur sur rdv)">
+    </div>`).join("");
+  $("#catsEdit").innerHTML = cats().map(c => `
+    <div class="cat-row" data-id="${c.id}">
+      <input type="color" value="${c.couleur}" data-c="couleur"><input class="field" value="${esc(c.nom)}" data-c="nom"><button type="button" class="x" data-delcat aria-label="Supprimer">✕</button>
+    </div>`).join("");
+}
+
+/* ───────── Actions rapides ───────── */
+const findItem = (id) => S.items.find(i => i.id === id);
+
+document.addEventListener("change", e => {
+  const id = e.target.dataset.dispo;
+  if (id) { const it = findItem(id); run(() => store.saveItem({ ...it, dispo: e.target.checked }), e.target.checked ? "Disponible ✓" : "Marqué épuisé"); }
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-star],[data-toggle],[data-edit],[data-editf],[data-f],[data-lu],[data-deld]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.star) { const it = findItem(d.star); run(() => store.saveItem({ ...it, duJour: !it.duJour }), it.duJour ? "Retiré des plats du jour" : "⭐ Ajouté aux plats du jour"); }
+  else if (d.toggle) { const it = findItem(d.toggle); run(() => store.saveItem({ ...it, dispo: it.dispo === false }), it.dispo === false ? "Disponible ✓" : "Marqué épuisé"); }
+  else if (d.edit) openItem(findItem(d.edit));
+  else if (d.editf) openFormule(S.traiteur.find(f => f.id === d.editf));
+  else if (d.f) { filterCat = d.f; renderAll(); }
+  else if (d.lu) run(() => store.updateDemande(d.lu, { lu: true }), "Demande traitée ✓");
+  else if (d.deld) {
+    if (!t.classList.contains("armed")) { t.classList.add("armed"); t.textContent = "Confirmer ?"; setTimeout(() => { t.classList.remove("armed"); t.textContent = "Supprimer"; }, 3000); return; }
+    run(() => store.deleteDemande(d.deld), "Supprimée");
+  }
+});
+$("#search").oninput = renderCarte;
+
+// Annonce
+let annT;
+$("#annonceTxt").oninput = () => { clearTimeout(annT); annT = setTimeout(() => run(() => store.saveSettings({ annonce: { actif: $("#annonceOn").checked, texte: $("#annonceTxt").value } })), 700); };
+$("#annonceOn").onchange = () => run(() => store.saveSettings({ annonce: { actif: $("#annonceOn").checked, texte: $("#annonceTxt").value } }), $("#annonceOn").checked ? "Message affiché ✓" : "Message masqué");
+
+async function bulk(fn) { for (const it of S.items) { const n = fn(it); if (n) await store.saveItem(n); } }
+$("#allStock").onclick = () => run(() => bulk(it => it.dispo === false && { ...it, dispo: true }), "Tout est en stock ✓");
+$("#newDay").onclick = (e) => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Sûr ? Touche encore"; setTimeout(() => { delete b.dataset.armed; b.textContent = "🌅 Nouvelle journée"; }, 3000); return; }
+  delete b.dataset.armed; b.textContent = "🌅 Nouvelle journée";
+  run(async () => { await bulk(it => (it.dispo === false || it.duJour) && { ...it, dispo: true, duJour: false }); await store.touchDistributeur(); }, "Bonne journée ! ☀️");
+};
+
+/* ───────── Feuille (bottom sheet) ───────── */
+function openSheet(html) {
+  $("#sheetBody").innerHTML = html;
+  $("#sheet").hidden = false; $("#sheetBg").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("#sheet").scrollTop = 0;
+}
+function closeSheet() { $("#sheet").hidden = true; $("#sheetBg").hidden = true; document.body.style.overflow = ""; }
+$("#sheetBg").onclick = closeSheet;
+// glisser vers le bas pour fermer
+let y0 = null;
+$("#sheet").addEventListener("touchstart", e => { if ($("#sheet").scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
+$("#sheet").addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 120) closeSheet(); y0 = null; });
+
+// Photos : redimensionnées et compressées dans le navigateur
+function pickPhoto(max = 900) {
+  return new Promise(res => {
+    const inp = $("#fileInput"); inp.value = "";
+    inp.onchange = () => {
+      const file = inp.files[0]; if (!file) return res(null);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        res(c.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = () => { toast("Image illisible"); res(null); };
+      img.src = URL.createObjectURL(file);
+    };
+    inp.click();
+  });
+}
+function setPhoto(el, src) {
+  el.classList.toggle("has", !!src);
+  el.style.backgroundImage = src ? `url('${src}')` : "";
+  el.querySelector("span").textContent = src ? "Changer" : "📷 Ajouter une photo";
+  el.dataset.src = src || "";
+}
+
+function openItem(it, asNew = false) {
+  const isNew = !it || asNew;
+  it ||= { nom: "", prix: "", categorie: filterCat !== "tout" ? filterCat : cats()[0]?.id, description: "", tags: [], allergenes: [], image: "", dispo: true, duJour: tab === "jour", surCarte: true, auDistributeur: tab === "distrib", ordre: Date.now() };
+  openSheet(`
+    <h2>${isNew ? "Nouveau plat" : "Modifier le plat"}</h2>
+    <form id="itemForm">
+      <div class="photo-pick" id="itemPhoto"><span></span></div>
+      <label>Nom du plat<input name="nom" required value="${esc(it.nom)}" placeholder="Ex : Hachis parmentier"></label>
+      <label>Prix<div class="price-input"><input name="prix" inputmode="decimal" required value="${it.prix !== "" ? String(it.prix).replace(".", ",") : ""}" placeholder="0,00"></div></label>
+      <div id="mkBox"></div>
+      <label>Catégorie<div class="chips" id="catChips">${cats().map(c => `<button type="button" class="chip ${it.categorie === c.id ? "on" : ""}" data-cat="${c.id}">${esc(c.nom)}</button>`).join("")}</div></label>
+      <label>Description <small>(facultatif)</small><textarea name="description" rows="2" placeholder="Ingrédients, accompagnement…">${esc(it.description)}</textarea></label>
+      <label>Étiquettes<div class="chips" id="tagChips">${Object.entries(TAGS).map(([k, t]) => `<button type="button" class="chip ${it.tags?.includes(k) ? "on" : ""}" data-tag="${k}">${t.emoji} ${t.label}</button>`).join("")}</div></label>
+      <label>Allergènes <small>(obligatoire : coche ceux que contient le plat)</small><div class="chips" id="allChips">${Object.entries(ALLERGENES).map(([k, n]) => `<button type="button" class="chip ${it.allergenes?.includes(k) ? "on" : ""}" data-al="${k}">${n}</button>`).join("")}</div></label>
+      <div class="toggles">
+        <div class="tg"><span>Disponible<small>Décoche quand c'est épuisé</small></span><label class="switch"><input type="checkbox" name="dispo" ${it.dispo !== false ? "checked" : ""}><i></i></label></div>
+        <div class="tg"><span>⭐ Plat du jour<small>Mis en avant en haut du site</small></span><label class="switch"><input type="checkbox" name="duJour" ${it.duJour ? "checked" : ""}><i></i></label></div>
+        <div class="tg"><span>Sur la carte</span><label class="switch"><input type="checkbox" name="surCarte" ${it.surCarte !== false ? "checked" : ""}><i></i></label></div>
+        <div class="tg"><span>Au distributeur</span><label class="switch"><input type="checkbox" name="auDistributeur" ${it.auDistributeur ? "checked" : ""}><i></i></label></div>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn primary big" type="submit">${isNew ? "Ajouter le plat" : "Enregistrer"}</button>
+        ${isNew ? `<button class="btn soft" type="button" id="cancel" style="grid-column:1/-1">Annuler</button>` : `<button class="btn soft" type="button" id="dup">Dupliquer</button><button class="btn danger" type="button" id="del">Supprimer</button>`}
+      </div>
+    </form>`);
+  const ph = $("#itemPhoto"); setPhoto(ph, it.image);
+  ph.onclick = async () => { const src = await pickPhoto(); if (src) setPhoto(ph, src); };
+  let cat = it.categorie; const tags = new Set(it.tags || []);
+  const majMarche = () => {
+    const f = $("#itemForm")?.elements; if (!f) return;
+    $("#mkBox").innerHTML = carteMarche(MARCHE, trouverRef(MARCHE, f.nom.value, cat), parsePrix(f.prix.value));
+  };
+  $("#itemForm").elements.nom.addEventListener("input", majMarche);
+  $("#itemForm").elements.prix.addEventListener("input", majMarche);
+  $("#catChips").onclick = e => { const b = e.target.closest("[data-cat]"); if (!b) return; cat = b.dataset.cat; $$("#catChips .chip").forEach(x => x.classList.toggle("on", x === b)); majMarche(); };
+  if (!MARCHE) loadMarche().then(m => { MARCHE = m; majMarche(); }); else majMarche();
+  $("#tagChips").onclick = e => { const b = e.target.closest("[data-tag]"); if (!b) return; tags.has(b.dataset.tag) ? tags.delete(b.dataset.tag) : tags.add(b.dataset.tag); b.classList.toggle("on"); };
+  const alls = new Set(it.allergenes || []);
+  $("#allChips").onclick = e => { const b = e.target.closest("[data-al]"); if (!b) return; alls.has(b.dataset.al) ? alls.delete(b.dataset.al) : alls.add(b.dataset.al); b.classList.toggle("on"); };
+  const collect = () => {
+    const f = $("#itemForm").elements;
+    return { ...it, nom: f.nom.value.trim(), prix: parsePrix(f.prix.value), categorie: cat, description: f.description.value.trim(), tags: [...tags], allergenes: [...alls], image: ph.dataset.src,
+      dispo: f.dispo.checked, duJour: f.duJour.checked, surCarte: f.surCarte.checked, auDistributeur: f.auDistributeur.checked };
+  };
+  $("#itemForm").onsubmit = e => { e.preventDefault(); const data = collect(); closeSheet(); run(() => store.saveItem(data), isNew ? "Plat ajouté ✓" : "Enregistré ✓"); };
+  $("#cancel") && ($("#cancel").onclick = closeSheet);
+  $("#dup") && ($("#dup").onclick = () => {
+    const { id, ...c } = collect();
+    closeSheet();
+    openItem({ ...c, nom: c.nom + " (copie)", ordre: Date.now() }, true);
+    $("#sheetBody h2").textContent = "Copie du plat";
+  });
+  $("#del") && ($("#del").onclick = e => {
+    const b = e.currentTarget;
+    if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirmer ?"; return; }
+    closeSheet(); run(() => store.deleteItem(it.id), "Plat supprimé");
+  });
+}
+function openPicker(kind) {
+  const isJour = kind === "jour";
+  const list = S.items.filter(i => isJour ? i.surCarte !== false : !i.auDistributeur).sort((a, b) => a.categorie.localeCompare(b.categorie) || byOrder(a, b));
+  openSheet(`
+    <h2>${isJour ? "Choisir les plats du jour" : "Ajouter au distributeur"}</h2>
+    <ul class="list pick-list">${list.map(i => `
+      <li class="row" data-pick="${i.id}">${thumb(i)}
+        <div class="r-main"><div class="r-name">${esc(i.nom)}</div><div class="r-sub">${euro(i.prix)} · ${esc(catOf(i.categorie).nom)}</div></div>
+        <div class="r-actions">${isJour ? `<span class="star ${i.duJour ? "on" : ""}">⭐</span>` : `<span class="btn small">Ajouter</span>`}</div>
+      </li>`).join("") || `<li class="empty">Tous les plats y sont déjà.</li>`}</ul>
+    <button class="btn primary big" id="donePick" style="margin-top:14px">Terminé</button>`);
+  $("#donePick").onclick = closeSheet;
+  $(".pick-list").onclick = e => {
+    const r = e.target.closest("[data-pick]"); if (!r) return;
+    const it = findItem(r.dataset.pick);
+    if (isJour) { const on = !it.duJour; r.querySelector(".star").classList.toggle("on", on); run(() => store.saveItem({ ...it, duJour: on }), on ? "⭐ Plat du jour" : "Retiré"); }
+    else { r.remove(); run(() => store.saveItem({ ...it, auDistributeur: true }), "Ajouté au distributeur ✓"); }
+  };
+}
+$("#pickJour").onclick = () => openPicker("jour");
+$("#pickDistrib").onclick = () => openPicker("distrib");
+$("#fab").onclick = () => openItem(null);
+
+function openFormule(f) {
+  const isNew = !f;
+  f ||= { nom: "", description: "", prix: "", unite: "/ pers.", minimum: "", image: "", ordre: Date.now() };
+  openSheet(`
+    <h2>${isNew ? "Nouvelle formule" : "Modifier la formule"}</h2>
+    <form id="fForm">
+      <div class="photo-pick" id="fPhoto"><span></span></div>
+      <label>Nom<input name="nom" required value="${esc(f.nom)}" placeholder="Ex : Plateau-repas"></label>
+      <label>Description<textarea name="description" rows="3">${esc(f.description)}</textarea></label>
+      <label>Prix « à partir de »<div class="price-input"><input name="prix" inputmode="decimal" required value="${f.prix !== "" ? String(f.prix).replace(".", ",") : ""}"></div></label>
+      <div id="mkBox"></div>
+      <label>Unité<input name="unite" value="${esc(f.unite)}" placeholder="/ pers."></label>
+      <label>Minimum<input name="minimum" value="${esc(f.minimum)}" placeholder="dès 10 pers."></label>
+      <div class="sheet-actions">
+        <button class="btn primary big" type="submit">Enregistrer</button>
+        ${isNew ? "" : `<button class="btn danger" type="button" id="delF" style="grid-column:1/-1">Supprimer la formule</button>`}
+      </div>
+    </form>`);
+  const ph = $("#fPhoto"); setPhoto(ph, f.image);
+  const majF = () => { const x = $("#fForm").elements; $("#mkBox").innerHTML = carteMarche(MARCHE, trouverRef(MARCHE, x.nom.value, "traiteur"), parsePrix(x.prix.value)); };
+  $("#fForm").elements.nom.addEventListener("input", majF); $("#fForm").elements.prix.addEventListener("input", majF); majF();
+  ph.onclick = async () => { const src = await pickPhoto(); if (src) setPhoto(ph, src); };
+  $("#fForm").onsubmit = e => {
+    e.preventDefault(); const x = e.target.elements;
+    const data = { ...f, nom: x.nom.value.trim(), description: x.description.value.trim(), prix: parsePrix(x.prix.value), unite: x.unite.value, minimum: x.minimum.value, image: ph.dataset.src };
+    closeSheet(); run(() => store.saveTraiteur(data));
+  };
+  $("#delF") && ($("#delF").onclick = e => {
+    const b = e.currentTarget;
+    if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirmer ?"; return; }
+    closeSheet(); run(() => store.deleteTraiteur(f.id), "Formule supprimée");
+  });
+}
+/* ───────── Import depuis une liste (photo → texte copié) ───────── */
+const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function parseListe(txt) {
+  return txt.split(/\n+/).map(l => l.replace(/^[\s\-–•*·>]+/, "").trim()).filter(Boolean).map(l => {
+    let m = l.match(/^(.*?)[\s.…:=_\-–]*(\d{1,3})\s*€\s*(\d{2})\s*$/i)      // 9€80
+         || l.match(/^(.*?)[\s.…:=_\-–]*(\d{1,3})(?:[.,](\d{1,2}))?\s*(?:€|e|eur|euros?)?\s*$/i); // 9,80 / 9.8
+    if (!m || !m[1].trim()) return { nom: l, prix: null };
+    const cents = m[3] ? (m[3].length === 1 ? m[3] + "0" : m[3]) : "00";
+    return { nom: m[1].trim().replace(/[\s.…:]+$/, ""), prix: parseFloat(m[2] + "." + cents) };
+  });
+}
+function openImport(fromJour) {
+  openSheet(`
+    <h2>Ajouter depuis une liste</h2>
+    <form id="impForm">
+      <button type="button" class="btn primary big" id="impPhoto" style="padding:22px">📷 Prendre la liste en photo</button>
+      <p class="hint" style="margin:-4px 0 0;text-align:center">Écrite à la main ou imprimée : les plats et les prix sont lus tout seuls.</p>
+      <p class="err" id="impMsg" style="text-align:center"></p>
+      <label>Catégorie des nouveaux plats<div class="chips" id="impCat">${cats().map((c, i) => `<button type="button" class="chip ${i === 0 ? "on" : ""}" data-cat="${c.id}">${esc(c.nom)}</button>`).join("")}</div></label>
+      <div class="toggles"><div class="tg"><span>⭐ Ce sont les plats du jour<small>Ils remplacent les plats du jour actuels</small></span><label class="switch"><input type="checkbox" name="jour" ${fromJour ? "checked" : ""}><i></i></label></div></div>
+      <details><summary class="link" style="display:list-item;text-align:center">Ou taper / coller la liste</summary>
+        <textarea name="txt" rows="6" style="margin-top:8px" placeholder="Hachis parmentier 9,80&#10;Salade niçoise ...... 8,50 €&#10;Tarte au citron 3€20"></textarea>
+        <button class="btn soft wide" type="submit">Lire le texte</button>
+      </details>
+    </form>`);
+  let cat = cats()[0]?.id;
+  const jourOn = () => $("#impForm").elements.jour.checked;
+  $("#impCat").onclick = e => { const b = e.target.closest("[data-cat]"); if (!b) return; cat = b.dataset.cat; $$("#impCat .chip").forEach(x => x.classList.toggle("on", x === b)); };
+  $("#impPhoto").onclick = async () => {
+    const btn = $("#impPhoto"), msg = $("#impMsg");
+    if (store.mode === "demo") { msg.textContent = "La lecture de photo marche sur le site en ligne, pas en mode démo. Ici, utilise « Ou taper / coller la liste »."; return; }
+    const src = await pickPhoto(1800);
+    if (!src) return;
+    btn.disabled = true; btn.textContent = "⏳ Lecture de la liste…"; msg.textContent = "";
+    try {
+      const lignes = await store.lireListe(src);
+      if (!lignes.length) throw new Error("vide");
+      previewImport(lignes, cat, jourOn());
+    } catch (err) {
+      console.error(err);
+      btn.disabled = false; btn.textContent = "📷 Reprendre la photo";
+      msg.textContent = err.message === "vide" ? "Aucun plat trouvé sur la photo. Essaie plus près, bien à plat et éclairé." : "La lecture n'a pas marché. Vérifie la connexion et réessaie.";
+    }
+  };
+  $("#impForm").onsubmit = e => {
+    e.preventDefault();
+    const lignes = parseListe(e.target.elements.txt.value);
+    if (!lignes.length) { toast("La liste est vide"); return; }
+    previewImport(lignes, cat, jourOn());
+  };
+}
+function previewImport(lignes, cat, jour) {
+  const rows = lignes.map(l => ({ ...l, existant: S.items.find(i => norm(i.nom) === norm(l.nom)) }));
+  openSheet(`
+    <h2>Vérifie avant d'ajouter</h2>
+    <p class="hint" style="margin:-6px 0 12px">Vérifie surtout les prix : corrige si un mot ou un chiffre a été mal lu. Décoche ce qui ne doit pas être ajouté.</p>
+    <ul class="list" id="impList">${rows.map((r, i) => `
+      <li class="row" style="grid-template-columns:auto 1fr 92px" data-i="${i}">
+        <label class="switch"><input type="checkbox" ${r.prix != null ? "checked" : ""}><i></i></label>
+        <div><input class="field" data-k="nom" value="${esc(r.nom)}" style="padding:9px 10px">
+          <div class="r-sub" style="margin-top:4px">${r.existant ? `<span class="pill green">Mise à jour · avant ${euro(r.existant.prix)}</span>` : `<span class="pill">Nouveau</span>`}${r.prix == null ? `<span class="pill red">Prix manquant</span>` : ""}</div></div>
+        <div class="price-input"><input class="field" data-k="prix" inputmode="decimal" value="${r.prix != null ? String(r.prix.toFixed(2)).replace(".", ",") : ""}" style="font-size:18px;padding:9px 26px 9px 10px"></div>
+      </li>`).join("")}</ul>
+    <button class="btn primary big" id="impGo" style="margin-top:14px">Valider</button>
+    <button class="link" id="impBack">← Modifier la liste</button>`);
+  $("#impBack").onclick = () => openImport(jour);
+  $("#impGo").onclick = () => {
+    const choisis = $$("#impList .row").filter(r => r.querySelector("input[type=checkbox]").checked).map(r => {
+      const nom = r.querySelector("[data-k=nom]").value.trim(), prix = parsePrix(r.querySelector("[data-k=prix]").value);
+      return { nom, prix, existant: S.items.find(i => norm(i.nom) === norm(nom)) };
+    }).filter(x => x.nom);
+    if (!choisis.length) { closeSheet(); return; }
+    closeSheet();
+    run(async () => {
+      if (jour) for (const it of S.items) if (it.duJour && !choisis.some(c => c.existant?.id === it.id)) await store.saveItem({ ...it, duJour: false });
+      let k = 0;
+      for (const c of choisis) {
+        const base = c.existant || { categorie: cat, description: "", tags: [], allergenes: [], image: "", surCarte: true, auDistributeur: false, ordre: Date.now() + k++ };
+        await store.saveItem({ ...base, nom: c.nom, prix: c.prix, dispo: true, duJour: jour ? true : !!base.duJour });
+      }
+    }, `${choisis.length} plat${choisis.length > 1 ? "s" : ""} à jour ✓ Pense aux allergènes`);
+  };
+}
+$("#importJour").onclick = () => openImport(true);
+$("#importCarte").onclick = () => openImport(false);
+
+$("#addFormule").onclick = () => openFormule(null);
+
+/* ───────── Réglages ───────── */
+const sf = $("#settingsForm");
+sf.addEventListener("input", () => sf.dataset.dirty = 1);
+sf.addEventListener("change", e => {
+  sf.dataset.dirty = 1;
+  if (e.target.dataset.h === "ouvert") e.target.closest(".h-row").classList.toggle("off", !e.target.checked);
+});
+$("#heroPick").onclick = async () => { const src = await pickPhoto(1200); if (src) { setPhoto($("#heroPick"), src); sf.dataset.dirty = 1; } };
+$("#heroRemove").onclick = () => { setPhoto($("#heroPick"), ""); sf.dataset.dirty = 1; };
+$("#addCat").onclick = () => {
+  $("#catsEdit").insertAdjacentHTML("beforeend", `<div class="cat-row" data-id="c${Date.now().toString(36)}"><input type="color" value="#CFE3D0" data-c="couleur"><input class="field" placeholder="Nom de la catégorie" data-c="nom"><button type="button" class="x" data-delcat>✕</button></div>`);
+  sf.dataset.dirty = 1; $("#catsEdit .cat-row:last-child [data-c=nom]").focus();
+};
+$("#catsEdit").onclick = e => {
+  const b = e.target.closest("[data-delcat]"); if (!b) return;
+  const r = b.closest(".cat-row");
+  if (S.items.some(i => i.categorie === r.dataset.id)) { toast("Cette catégorie contient encore des plats"); return; }
+  r.remove(); sf.dataset.dirty = 1;
+};
+sf.onsubmit = e => {
+  e.preventDefault();
+  const f = sf.elements, p = {};
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook"].forEach(k => p[k] = f[k].value.trim());
+  p.heroImage = $("#heroPick").dataset.src || "";
+  p.horaires = $$("#horairesEdit .h-row").map((r, i) => ({
+    jour: S.settings.horaires[i].jour, ouvert: r.querySelector("[data-h=ouvert]").checked,
+    debut: r.querySelector("[data-h=debut]").value || "00:00", fin: r.querySelector("[data-h=fin]").value || "00:00",
+    note: r.querySelector("[data-h=note]").value.trim()
+  }));
+  p.categories = $$("#catsEdit .cat-row").map(r => ({ id: r.dataset.id, nom: r.querySelector("[data-c=nom]").value.trim() || "Sans nom", couleur: r.querySelector("[data-c=couleur]").value }));
+  delete sf.dataset.dirty; document.activeElement?.blur();
+  run(() => store.saveSettings(p), "Réglages enregistrés ✓");
+};
+$("#logout").onclick = () => store.logout();
+$("#seedBtn").onclick = e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Ça remplace la carte actuelle. Toucher encore pour confirmer."; return; }
+  run(() => store.seed(), "Exemples remis ✓");
+};
+
+setTab("jour");

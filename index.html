@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yapluka — Traiteur, plats à emporter & distributeur 24h/24 · Troyes</title>
+  <meta name="description" content="Yapluka à Saint-André-les-Vergers (Troyes) : plats cuisinés maison, salades, sandwichs, viennoiseries, distributeur 24h/24 et traiteur pour les entreprises.">
+  <meta name="theme-color" content="#F2F1EF">
+  <meta property="og:title" content="Yapluka — Fait maison, coloré, prêt à emporter">
+  <meta property="og:description" content="Plats du jour, distributeur 24h/24 et traiteur pour entreprises à Troyes.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23B0161E'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23FBF6EE' font-family='Arial Black,Arial' font-weight='900'>Y</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Restaurant","name":"Yapluka","servesCuisine":"Française, fait maison","priceRange":"€","telephone":"+33325780286","email":"yapluka.troyes@gmail.com",
+   "address":{"@type":"PostalAddress","streetAddress":"96 avenue d'Echenilly","postalCode":"10120","addressLocality":"Saint-André-les-Vergers","addressCountry":"FR"},
+   "openingHours":"Mo-Fr 06:30-18:30"}
+  </script>
+</head>
+<body>
+
+<div class="annonce" id="annonce" hidden></div>
+
+<header class="nav" id="nav">
+  <a href="#top" class="logo" aria-label="Yapluka, accueil">
+    <img src="img/logo.png" alt="Yapluka, la solution repas !" class="logo-img">
+  </a>
+  <nav class="nav-links" id="navLinks">
+    <a href="#jour">Aujourd'hui</a>
+    <a href="#carte">La carte</a>
+    <a href="#distributeur">Distributeur</a>
+    <a href="#traiteur">Traiteur</a>
+    <a href="#infos">Infos</a>
+  </nav>
+  <div class="nav-right">
+    <span class="status" id="statusPill"><i></i><span>…</span></span>
+    <a href="#devis" class="btn btn-small btn-dark">Devis traiteur</a>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow reveal">Saint-André-les-Vergers · Troyes</p>
+      <h1 class="hero-title" id="heroTitle">Fait maison, coloré, prêt à emporter.</h1>
+      <p class="hero-intro reveal" id="heroIntro"></p>
+      <div class="hero-cta reveal">
+        <a href="#jour" class="btn btn-accent">Voir les plats du jour</a>
+        <a href="#traiteur" class="btn btn-ghost">Traiteur entreprises →</a>
+      </div>
+    </div>
+    <div class="hero-visual" id="heroVisual">
+      <div class="plate" id="plate">
+        <div class="plate-photo" id="platePhoto"></div>
+        <svg class="plate-art" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="190" fill="#fff"/>
+          <circle cx="200" cy="200" r="150" fill="#F4EBDD"/>
+          <path d="M120 170 q40 -60 100 -40 q50 20 60 70 q-50 -20 -90 0 q-40 15 -70 -30z" fill="#7DB37F"/>
+          <path d="M140 150 q20 -25 45 -15" stroke="#4E8A55" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="255" cy="250" r="34" fill="#E8553D"/>
+          <circle cx="245" cy="242" r="8" fill="#F28B78"/>
+          <circle cx="160" cy="255" r="26" fill="#F2B544"/>
+          <circle cx="198" cy="285" r="22" fill="#F2B544" opacity=".85"/>
+          <ellipse cx="275" cy="175" rx="28" ry="18" fill="#B04C7E" transform="rotate(-25 275 175)"/>
+          <circle cx="215" cy="215" r="10" fill="#1E4D3A"/>
+          <circle cx="232" cy="200" r="7" fill="#1E4D3A"/>
+          <circle cx="180" cy="210" r="6" fill="#FBF6EE"/>
+          <circle cx="195" cy="232" r="5" fill="#FBF6EE"/>
+          <circle cx="140" cy="215" r="5" fill="#FBF6EE"/>
+        </svg>
+      </div>
+      <aside class="ardoise" id="ardoise">
+        <p class="ardoise-date" id="ardoiseDate"></p>
+        <h2>Les plats du jour</h2>
+        <ul id="ardoiseList"><li class="skeleton"></li><li class="skeleton"></li></ul>
+        <a href="#jour" class="ardoise-link">Tout voir ↓</a>
+      </aside>
+      <span class="sticker sticker-1">La solution repas !</span>
+      <span class="sticker sticker-2">Distributeur 24h/24</span>
+    </div>
+  </section>
+
+  <!-- BANDEAU DÉFILANT -->
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee">
+    <span>Plats cuisinés</span><span>•••</span><span>Snacking</span><span>•••</span><span>Pain & café</span><span>•••</span><span>Distributeur 24h/24</span><span>•••</span><span>Click & Collect</span><span>•••</span><span>Traiteur entreprises</span><span>•••</span>
+    <span>Plats cuisinés</span><span>•••</span><span>Snacking</span><span>•••</span><span>Pain & café</span><span>•••</span><span>Distributeur 24h/24</span><span>•••</span><span>Click & Collect</span><span>•••</span><span>Traiteur entreprises</span><span>•••</span>
+  </div></div>
+
+  <!-- AUJOURD'HUI -->
+  <section class="section" id="jour">
+    <div class="section-head reveal">
+      <p class="eyebrow">Magasin, distributeur et Click & Collect</p>
+      <h2><mark>Plats cuisinés du jour</mark></h2>
+      <p class="lead">Ce <span id="jourNom">jour</span>, jusqu'à épuisement.</p>
+    </div>
+    <div class="jour-grid" id="jourGrid"></div>
+  </section>
+
+  <!-- 3 FAÇONS : section épinglée -->
+  <section class="pin" id="pin">
+    <div class="pin-sticky">
+      <div class="pin-inner">
+        <div class="pin-left">
+          <p class="eyebrow">Yapluka, trois façons</p>
+          <div class="pin-titles">
+            <h2 class="pin-title is-active" data-i="0">Sur place,<br>à emporter.</h2>
+            <h2 class="pin-title" data-i="1">Au distributeur,<br>24h/24.</h2>
+            <h2 class="pin-title" data-i="2">Chez vous,<br>au bureau.</h2>
+          </div>
+          <div class="pin-texts">
+            <p class="pin-text is-active" data-i="0">Passez au magasin dès 6h : café, pain, viennoiseries, plats cuisinés et snacking à emporter.</p>
+            <p class="pin-text" data-i="1">Une petite faim à 22h ? Le distributeur devant le magasin est rempli de nos plats cuisinés, 24h/24 et 7j/7.</p>
+            <p class="pin-text" data-i="2">Plateaux-repas, buffets, petits-déjeuners : on prépare et on livre vos réunions et événements.</p>
+          </div>
+          <div class="pin-dots"><i class="is-active"></i><i></i><i></i></div>
+        </div>
+        <div class="pin-right">
+          <div class="pin-card is-active" data-i="0" style="--c:#F3D3D4">
+            <svg viewBox="0 0 200 200"><circle cx="100" cy="110" r="70" fill="#fff"/><path d="M45 105 h110 q-5 50 -55 50 q-50 0 -55 -50z" fill="#B0161E"/><path d="M70 80 q5 -20 0 -35 M100 75 q6 -22 0 -40 M130 80 q5 -20 0 -35" stroke="#1B1B1B" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+            <strong>6h – 15h</strong><span>du lundi au vendredi</span>
+          </div>
+          <div class="pin-card" data-i="1" style="--c:#E4E2DE">
+            <svg viewBox="0 0 200 200"><rect x="50" y="25" width="100" height="155" rx="14" fill="#1B1B1B"/><rect x="62" y="40" width="58" height="110" rx="6" fill="#E7E5E1"/><g fill="#F4EA5A"><rect x="68" y="48" width="20" height="14" rx="3"/><rect x="94" y="48" width="20" height="14" rx="3"/></g><g fill="#B0161E"><rect x="68" y="72" width="20" height="14" rx="3"/><rect x="94" y="72" width="20" height="14" rx="3"/></g><g fill="#fff"><rect x="68" y="96" width="20" height="14" rx="3"/><rect x="94" y="96" width="20" height="14" rx="3"/></g><rect x="127" y="50" width="14" height="22" rx="3" fill="#B0161E"/><rect x="62" y="158" width="76" height="12" rx="4" fill="#000"/></svg>
+            <strong>24h/24 · 7j/7</strong><span>paiement par carte uniquement</span>
+          </div>
+          <div class="pin-card" data-i="2" style="--c:#F4EDB8">
+            <svg viewBox="0 0 200 200"><rect x="30" y="70" width="140" height="80" rx="10" fill="#fff"/><rect x="42" y="82" width="54" height="56" rx="6" fill="#CFE3D0"/><rect x="104" y="82" width="54" height="25" rx="6" fill="#F6C9C0"/><rect x="104" y="113" width="54" height="25" rx="6" fill="#E8553D"/><circle cx="69" cy="110" r="14" fill="#7DB37F"/><path d="M60 60 h80" stroke="#1E4D3A" stroke-width="8" stroke-linecap="round"/></svg>
+            <strong>Traiteur entreprises</strong><span>retrait le samedi sur rendez-vous</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LA CARTE -->
+  <section class="section" id="carte">
+    <div class="section-head reveal">
+      <p class="eyebrow">La carte</p>
+      <h2>Tout ce qu'on prépare.</h2>
+      <p class="lead">Les prix sont à jour : on les modifie au jour le jour.</p>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="carte-grid" id="carteGrid"></div>
+    <p class="allergenes-note reveal">Les allergènes sont indiqués sous chaque plat. Une question ? Demandez-nous en boutique ou au téléphone.</p>
+  </section>
+
+  <!-- DISTRIBUTEUR -->
+  <section class="section dark" id="distributeur">
+    <div class="distrib">
+      <div class="distrib-text reveal">
+        <p class="eyebrow">Le distributeur</p>
+        <h2>Ouvert quand on est fermés.</h2>
+        <p class="lead" id="distribTexte"></p>
+        <p class="maj"><i class="pulse"></i><span id="distribMaj">Mis à jour aujourd'hui</span></p>
+        <p class="adresse-mini" id="distribAdresse"></p>
+      </div>
+      <ul class="distrib-list" id="distribList"></ul>
+    </div>
+    <div class="howto">
+      <div>
+        <h3 class="reveal">Comment ça marche ?</h3>
+        <ol class="howto-steps">
+          <li class="reveal"><b>1</b>J'ouvre les portes et je regarde les casiers.</li>
+          <li class="reveal"><b>2</b>À l'écran, je touche les numéros des produits qui me font envie, puis « Acheter ».</li>
+          <li class="reveal"><b>3</b>Je vérifie mon panier, « Passer la commande », et je paie par carte, avec ou sans contact.</li>
+          <li class="reveal"><b>4</b>Je récupère mes produits dans les casiers ouverts et je referme la porte. Bonne dégustation !</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAITEUR -->
+  <section class="section" id="traiteur">
+    <div class="section-head reveal">
+      <p class="eyebrow">Traiteur entreprises</p>
+      <h2>Vos réunions méritent mieux qu'un sandwich triangle.</h2>
+      <p class="lead">Des formules simples, préparées le jour même et livrées à l'heure.</p>
+    </div>
+    <div class="formules" id="formules"></div>
+
+    <ol class="steps">
+      <li class="reveal"><b>1</b><h3>Vous demandez</h3><p>Nombre de personnes, date, budget : 2 minutes avec le formulaire.</p></li>
+      <li class="reveal"><b>2</b><h3>On compose</h3><p>On vous rappelle avec un devis adapté, régimes particuliers compris.</p></li>
+      <li class="reveal"><b>3</b><h3>On livre</h3><p>Livré à l'heure, prêt à servir. Il n'y a plus qu'à !</p></li>
+    </ol>
+
+    <form class="devis reveal" id="devis">
+      <div class="devis-head">
+        <h3>Demander un devis</h3>
+        <p>Réponse sous 24h ouvrées. Ou appelez-nous au <a id="devisTel" href="#"></a>.</p>
+      </div>
+      <div class="field-row">
+        <label>Nom<input name="nom" required autocomplete="name"></label>
+        <label>Entreprise<input name="societe" autocomplete="organization"></label>
+      </div>
+      <div class="field-row">
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Téléphone<input name="tel" type="tel" autocomplete="tel"></label>
+      </div>
+      <div class="field-row">
+        <label>Date de l'événement<input name="date" type="date"></label>
+        <label>Nombre de personnes<input name="personnes" type="number" min="1" inputmode="numeric"></label>
+      </div>
+      <label>Formule souhaitée<select name="formule" id="devisFormule"><option value="">Je ne sais pas encore</option></select></label>
+      <label>Votre message<textarea name="message" rows="3" placeholder="Allergies, lieu de livraison, horaires…"></textarea></label>
+      <button class="btn btn-accent btn-block" type="submit">Envoyer ma demande</button>
+      <p class="form-ok" id="devisOk" hidden>Merci ! Votre demande est bien partie, on vous recontacte très vite.</p>
+    </form>
+  </section>
+
+  <!-- INFOS -->
+  <section class="section infos" id="infos">
+    <div class="section-head reveal">
+      <p class="eyebrow">Infos pratiques</p>
+      <h2>Venez nous voir.</h2>
+    </div>
+    <div class="infos-grid">
+      <div class="card reveal">
+        <h3>Horaires</h3>
+        <table class="horaires" id="horaires"></table>
+      </div>
+      <div class="card reveal">
+        <h3>Adresse</h3>
+        <p id="adresse"></p>
+        <p class="muted">Parking gratuit · Climatisé</p>
+        <div class="contact-btns">
+          <a class="btn btn-dark" id="telBtn" href="#">Appeler</a>
+          <a class="btn btn-ghost" id="itiBtn" target="_blank" rel="noopener">Itinéraire</a>
+        </div>
+        <p class="socials"><a id="igLink" target="_blank" rel="noopener">Instagram</a> · <a id="fbLink" target="_blank" rel="noopener">Facebook</a> · <a id="mailLink">Email</a></p>
+      </div>
+      <div class="map reveal">
+        <iframe id="mapFrame" title="Plan d'accès Yapluka" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <img src="img/logo-blanc.png" alt="Yapluka" class="footer-logo">
+  <div class="footer-big">Yapluka<br>déguster !</div>
+  <div class="footer-row">
+    <span id="footerSociete"></span>
+    <a href="admin.html" class="footer-admin">Espace gérante</a>
+  </div>
+</footer>
+
+<nav class="bottombar" aria-label="Accès rapide">
+  <a href="#jour"><svg viewBox="0 0 24 24"><path d="M3 12h18c0 4.5-4 8-9 8s-9-3.5-9-8zM8 9c-.8-1.5.8-2.3 0-4M12 9c-.8-1.5.8-2.3 0-4M16 9c-.8-1.5.8-2.3 0-4"/></svg>Plats du jour</a>
+  <a id="barTel" href="#"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Appeler</a>
+  <a id="barIti" href="#" target="_blank" rel="noopener" class="main"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Itinéraire</a>
+</nav>
+
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

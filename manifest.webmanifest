@@ -1,0 +1,9 @@
+{
+  "name": "Yapluka · Gestion",
+  "short_name": "Yapluka",
+  "start_url": "admin.html",
+  "display": "standalone",
+  "background_color": "#FBF6EE",
+  "theme_color": "#1E4D3A",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

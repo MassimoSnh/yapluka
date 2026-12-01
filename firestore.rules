@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ⚠️ Mets ici l'email (ou les emails) des personnes autorisées à modifier le site
+    function estGerant() {
+      return request.auth != null
+        && request.auth.token.email in ["yapluka.troyes@gmail.com"];
+    }
+
+    // Tout le monde peut lire la carte, le distributeur, le traiteur et les infos
+    match /site/{doc}      { allow read: if true; allow write: if estGerant(); }
+    match /items/{id}      { allow read: if true; allow write: if estGerant(); }
+    match /traiteur/{id}   { allow read: if true; allow write: if estGerant(); }
+
+    // Les clients peuvent envoyer une demande de devis, seule la gérante peut la lire
+    match /demandes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nom','societe','email','tel','date','personnes','formule','message','creeLe','lu'])
+                    && request.resource.data.nom is string && request.resource.data.nom.size() < 200
+                    && request.resource.data.get('message', '').size() < 3000;
+      allow read, update, delete: if estGerant();
+    }
+  }
+}
