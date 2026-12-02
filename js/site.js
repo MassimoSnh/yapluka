@@ -40,9 +40,8 @@ function renderSettings(s) {
     requestAnimationFrame(() => requestAnimationFrame(() => title.classList.add("in")));
   }
   $("#heroIntro").textContent = s.intro;
-  const plate = $("#plate");
-  plate.classList.toggle("has-photo", !!s.heroImage);
-  $("#platePhoto").style.backgroundImage = s.heroImage ? `url("${s.heroImage}")` : "";
+  const hero = s.heroImage || "img/photos/barquettes-variees.jpg";
+  if ($("#heroImg").getAttribute("src") !== hero) $("#heroImg").src = hero;
 
   $("#distribTexte").textContent = s.distributeurTexte;
   $("#distribAdresse").textContent = `${s.adresse}, ${s.ville}`;
@@ -89,18 +88,23 @@ function updateStatus() {
 
 function renderJour(items) {
   const now = new Date();
-  $("#ardoiseDate").textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  $("#jourDate").textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   $("#jourNom").textContent = JS_DAYS[now.getDay()].toLowerCase();
-  const jour = items.filter(i => i.duJour && i.surCarte !== false).sort(byOrder);
-  $("#ardoiseList").innerHTML = jour.length
-    ? jour.slice(0, 4).map(i => `<li class="${i.dispo === false ? "out" : ""}"><span>${esc(i.nom)}</span><b>${euro(i.prix)}</b></li>`).join("")
-    : `<li><span>Découvrez notre carte</span><b>↓</b></li>`;
+  const jour = items.filter(i => i.duJour && i.surCarte !== false).sort((a, b) => (a.dispo === false) - (b.dispo === false) || byOrder(a, b));
   $("#jourGrid").innerHTML = jour.length ? jour.map((i, k) => `
-    <article class="jour-card reveal" style="--d:${k * 0.08}s">
-      ${media(i)}
-      <span class="price">${euro(i.prix)}</span>
-      <div class="body"><h3>${esc(i.nom)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${tags(i)}${allerg(i)}</div>
+    <article class="dish reveal ${i.dispo === false ? "out" : ""}" style="--d:${Math.min(k, 4) * 0.08}s">
+      <div class="dish-img" style="--c:${catOf(i.categorie).couleur}">
+        ${i.image ? `<img src="${esc(i.image)}" alt="${esc(i.nom)}" loading="lazy">` : iconFor(i.categorie)}
+        ${i.dispo === false ? `<span class="dish-out">Épuisé</span>` : ""}
+      </div>
+      <div class="dish-body">
+        <h3>${esc(i.nom)}</h3>
+        ${i.description ? `<p>${esc(i.description)}</p>` : ""}
+        <div class="dish-foot"><b class="dish-price">${euro(i.prix)}</b>${tags(i)}</div>
+        ${allerg(i)}
+      </div>
     </article>`).join("") : `<div class="empty">Les plats du jour arrivent très vite. En attendant, jetez un œil à la carte !</div>`;
+  $$(".rail-btn").forEach(b => b.hidden = jour.length < 3);
 }
 
 function renderTabs(items) {
@@ -188,30 +192,39 @@ function observeReveals() {
 
 function setupScroll() {
   const nav = $("#nav");
-  const plate = $("#plate"), ardoise = $("#ardoise"), stickers = $$(".sticker");
-  const marquee = $("#marquee");
+  const hero = $("#hero"), heroImg = $("#heroImg"), heroContent = $(".hero2-content");
   const pin = $("#pin");
   const titles = $$(".pin-title"), texts = $$(".pin-text"), cards = $$(".pin-card"), dots = $$(".pin-dots i");
   const sections = $$("main section[id]");
   const links = $$(".nav-links a");
-  let current = -1, ticking = false;
 
+  // Phrase découpée en mots qui s'éclairent au fil du défilement
+  const st = $("#statementText");
+  st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(" ");
+  const words = $$("#statementText span");
+
+  let current = -1, ticking = false;
   const frame = () => {
     ticking = false;
     const y = scrollY, vh = innerHeight;
+    const heroH = hero.offsetHeight;
+    const navH = nav.offsetHeight;
+    if (hero._navH !== navH) { hero._navH = navH; hero.style.marginTop = -navH + "px"; }
     nav.classList.toggle("scrolled", y > 10);
+    nav.classList.toggle("on-hero", y < heroH - 80);
 
-    if (!reduceMotion) {
-      // Hero : l'assiette tourne doucement, l'ardoise remonte un peu plus vite (parallaxe léger)
-      if (y < vh * 1.2) {
-        plate.style.transform = `rotate(${y * 0.04}deg) translateY(${y * 0.08}px)`;
-        ardoise.style.transform = `translateY(${-y * 0.12}px)`;
-        stickers[0] && (stickers[0].style.transform = `rotate(6deg) translateY(${-y * 0.2}px)`);
-        stickers[1] && (stickers[1].style.transform = `rotate(-5deg) translateY(${-y * 0.06}px)`);
-      }
-      // Bandeau qui avance avec le scroll
-      marquee.style.transform = `translateX(${-(y * 0.25) % (marquee.scrollWidth / 2)}px)`;
+    if (!reduceMotion && y < heroH) {
+      const p = y / heroH;
+      heroImg.style.transform = `scale(${1.08 - p * 0.08}) translateY(${y * 0.25}px)`;
+      heroContent.style.transform = `translateY(${y * 0.35}px)`;
+      heroContent.style.opacity = String(Math.max(0, 1 - p * 1.6));
     }
+
+    // Mots de la phrase
+    const r0 = st.getBoundingClientRect();
+    const prog = reduceMotion ? 1 : Math.min(1, Math.max(0, (vh * 0.92 - r0.top) / (r0.height + vh * 0.15)));
+    const lit = Math.round(prog * words.length);
+    words.forEach((w, i) => w.classList.toggle("lit", i < lit));
 
     // Section épinglée « trois façons »
     const r = pin.getBoundingClientRect();
@@ -232,7 +245,16 @@ function setupScroll() {
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
   addEventListener("resize", frame);
   frame();
+  requestAnimationFrame(() => hero.classList.add("ready"));
 }
+
+// Flèches du carrousel des plats du jour
+document.addEventListener("click", e => {
+  const b = e.target.closest(".rail-btn"); if (!b) return;
+  const rail = $("#jourGrid"), card = rail.querySelector(".dish");
+  const step = card ? card.offsetWidth + 18 : rail.clientWidth * 0.8;
+  rail.scrollBy({ left: step * Number(b.dataset.dir), behavior: reduceMotion ? "auto" : "smooth" });
+});
 
 /* ───────── Interactions ───────── */
 $("#tabs").addEventListener("click", e => {
