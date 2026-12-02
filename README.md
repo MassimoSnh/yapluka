@@ -67,3 +67,10 @@ Les photos sont réduites automatiquement avant l'envoi (pas besoin de les retou
 - HTML/CSS/JS sans framework ni compilation. Firebase SDK v10 chargé depuis le CDN uniquement si `config.js` est rempli.
 - Photos stockées en JPEG compressé dans Firestore (pas besoin de Firebase Storage, qui demande une carte bancaire).
 - Animations au scroll désactivées automatiquement si l'appareil demande « réduire les animations ».
+
+## Envoi des devis par mail (PDF joint)
+
+Le bouton « ✉️ Envoyer au client » du devis envoie le PDF depuis la boîte Gmail de Yapluka.
+Installation une seule fois : suivre les étapes en haut du fichier `google/EnvoiDevis.gs`,
+puis coller l'adresse obtenue dans la gestion → ⚙️ Réglages → « Service d'envoi des devis ».
+Tant que ce n'est pas fait (ou en mode démo), le bouton prépare le PDF et ouvre le menu Partager du téléphone.

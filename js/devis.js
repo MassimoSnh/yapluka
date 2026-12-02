@@ -114,3 +114,117 @@ async function save() {
 }
 $("#save").onclick = () => save().catch(err => { console.error(err); msg("⚠️ Pas enregistré, vérifie la connexion."); });
 $("#print").onclick = async () => { try { await save(); } catch (e) {} document.title = `Devis ${D.numero || ""} ${D.client.nom || ""}`.trim(); window.print(); };
+
+
+/* ───────── Envoi au client, PDF joint ───────── */
+const modal = (html) => { $("#modalBox").innerHTML = html; $("#modal").hidden = false; };
+const closeModal = () => { $("#modal").hidden = true; };
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
+const nomFichier = () => `Devis-${D.numero || "Yapluka"}${D.client.nom ? "-" + D.client.nom.replace(/[^\p{L}\d]+/gu, "-") : ""}.pdf`;
+
+function texteMail() {
+  const s = S.settings, prenom = D.client.nom ? " " + D.client.nom : "";
+  const quand = D.event.date ? ` pour le ${fmtDate(D.event.date)}` : "";
+  return {
+    subject: `Votre devis Yapluka ${D.numero}${quand}`,
+    body: `Bonjour${prenom},\n\nVeuillez trouver ci-joint votre devis ${D.numero}${quand}, d'un montant de ${euro(D.total)} TTC.\n\nPour le valider, il suffit de répondre à ce mail ou de nous appeler au ${s.telephone}.\n\nÀ très bientôt,\nL'équipe ${s.nom}\n${s.adresse}, ${s.ville}`
+  };
+}
+
+async function fabriquerPDF() {
+  for (let i = 0; i < 50 && !window.html2pdf; i++) await new Promise(r => setTimeout(r, 100));
+  if (!window.html2pdf) throw new Error("pdf");
+  document.body.classList.add("pdf-mode");
+  const ev = $(".d-event"); ev.style.display = ($("#eDate").value || $("#eRetrait").value) ? "" : "none";
+  try {
+    return await window.html2pdf().set({
+      margin: [8, 8, 8, 8], filename: nomFichier(),
+      image: { type: "jpeg", quality: 0.92 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["avoid-all"] }
+    }).from($("#page")).outputPdf("blob");
+  } finally { document.body.classList.remove("pdf-mode"); ev.style.display = ""; }
+}
+const blobBase64 = (b) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(b); });
+
+async function marquerEnvoye(via) {
+  D.envoyeLe = Date.now(); D.envoyeVia = via;
+  await store.saveDemande({ id: demandeId, devis: D, statut: "envoyé" });
+}
+
+$("#send").onclick = async () => {
+  try { await save(); } catch (e) { msg("⚠️ Pas enregistré, vérifie la connexion."); return; }
+  if (!D.lignes.length) { modal(`<div class="ic">🧾</div><h2>Devis vide</h2><p>Ajoute au moins un produit avant d'envoyer.</p><button class="b no" id="mx">OK</button>`); $("#mx").onclick = closeModal; return; }
+  const peutGmail = store.mode === "firebase" && S.settings.gmailScriptUrl;
+  if (!D.client.email) {
+    modal(`<div class="ic">✉️</div><h2>Adresse du client ?</h2><p>Ce client n'a pas laissé d'email.</p>
+      <input id="mEmail" type="email" placeholder="email du client" autocomplete="off">
+      <button class="b ok" id="mOk">Continuer</button>
+      <button class="b no" id="mPartage">Envoyer autrement (WhatsApp, SMS…)</button>
+      <button class="b no" id="mx">Annuler</button>`);
+    $("#mx").onclick = closeModal;
+    $("#mPartage").onclick = () => partager();
+    $("#mOk").onclick = () => { const v = $("#mEmail").value.trim(); if (!v) return; $("#cEmail").value = v; D.client.email = v; confirmer(peutGmail); };
+    return;
+  }
+  confirmer(peutGmail);
+};
+
+function confirmer(peutGmail) {
+  modal(`<div class="ic">✉️</div><h2>Envoyer le devis ?</h2>
+    <p>Devis <b>${esc(D.numero)}</b> · ${euro(D.total)}</p>
+    <p>à <span class="to">${esc(D.client.email)}</span></p>
+    <p style="font-size:13px">${peutGmail ? "Le PDF est joint automatiquement." : "Le PDF sera prêt à joindre."}</p>
+    <button class="b ok" id="mOk">Envoyer</button>
+    <button class="b no" id="mx">Annuler</button>`);
+  $("#mx").onclick = closeModal;
+  $("#mOk").onclick = () => peutGmail ? envoyerGmail() : partager();
+}
+
+async function envoyerGmail() {
+  modal(`<div class="spin"></div><h2>Envoi en cours…</h2><p>Préparation du PDF et envoi au client.</p>`);
+  try {
+    const pdf = await fabriquerPDF();
+    const t = texteMail();
+    const r = await fetch(S.settings.gmailScriptUrl, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ idToken: await store.idToken(), to: D.client.email, subject: t.subject, body: t.body, filename: nomFichier(), pdfBase64: await blobBase64(pdf) })
+    });
+    const res = await r.json();
+    if (!res.ok) throw new Error(res.erreur || "envoi");
+    await marquerEnvoye("gmail");
+    modal(`<div class="ic">✅</div><h2>Devis envoyé !</h2><p>Le client a reçu son devis à <span class="to">${esc(D.client.email)}</span>.</p><p style="font-size:13px">Il est aussi dans tes « Messages envoyés » Gmail.</p><button class="b ok" id="mx">Super</button>`);
+    $("#mx").onclick = closeModal;
+  } catch (err) {
+    console.error(err);
+    modal(`<div class="ic">⚠️</div><h2>L'envoi n'a pas marché</h2><p>Tu peux l'envoyer autrement, le PDF sera prêt.</p><button class="b ok" id="mPartage">Envoyer autrement</button><button class="b no" id="mx">Fermer</button>`);
+    $("#mx").onclick = closeModal; $("#mPartage").onclick = () => partager();
+  }
+}
+
+// Secours : menu « Partager » du téléphone avec le PDF joint, sinon PDF téléchargé + mail pré-rempli
+async function partager() {
+  modal(`<div class="spin"></div><h2>Préparation du PDF…</h2>`);
+  try {
+    const pdf = await fabriquerPDF();
+    const t = texteMail();
+    const file = new File([pdf], nomFichier(), { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      closeModal();
+      await navigator.share({ files: [file], title: t.subject, text: t.body });
+      await marquerEnvoye("partage");
+      return;
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(pdf); a.download = nomFichier(); a.click();
+    modal(`<div class="ic">📎</div><h2>Le PDF est téléchargé</h2><p>Le mail au client va s'ouvrir : il reste à <b>joindre le PDF</b> qui vient d'être téléchargé, puis envoyer.</p><button class="b ok" id="mMail">Ouvrir le mail</button><button class="b no" id="mx">Fermer</button>`);
+    $("#mx").onclick = closeModal;
+    $("#mMail").onclick = async () => { location.href = `mailto:${encodeURIComponent(D.client.email || "")}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`; await marquerEnvoye("mail"); closeModal(); };
+  } catch (err) {
+    if (err?.name === "AbortError") return;
+    console.error(err);
+    modal(`<div class="ic">⚠️</div><h2>Le PDF n'a pas pu être créé</h2><p>Utilise « Imprimer » puis « Enregistrer en PDF ».</p><button class="b no" id="mx">Fermer</button>`);
+    $("#mx").onclick = closeModal;
+  }
+}

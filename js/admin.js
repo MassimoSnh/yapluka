@@ -171,7 +171,7 @@ function renderDemandes() {
     return `
     <li class="demande ${d.lu ? "" : "new"}">
       <div class="d-head"><span>${esc(d.nom || "Sans nom")}${d.societe ? ` · ${esc(d.societe)}` : ""}</span><small>${new Date(d.creeLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></div>
-      <div class="r-sub">${type}${d.devis?.numero ? `<span class="pill blue">${esc(d.devis.numero)}</span>` : ""}</div>
+      <div class="r-sub">${type}${d.devis?.numero ? `<span class="pill blue">${esc(d.devis.numero)}</span>` : ""}${d.devis?.envoyeLe ? `<span class="pill green">✉️ Envoyé le ${new Date(d.devis.envoyeLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span>` : ""}</div>
       <div class="d-meta">${d.date ? `📅 ${jourFr(d.date)}${d.heure ? " à " + esc(d.heure) : ""} · ` : ""}${d.retrait ? esc(d.retrait) + " · " : ""}${d.personnes ? `👥 ${esc(d.personnes)} pers. · ` : ""}${d.formule ? esc(d.formule) : ""}${d.tel ? " · " + esc(d.tel) : ""}</div>
       ${lignes?.length ? `<ul class="d-lines">${lignes.map(l => `<li><span>${esc(l.qte)} × ${esc(l.nom)}</span><b>${euro((l.total ?? l.qte * l.prix))}</b></li>`).join("")}<li class="tot"><span>Total</span><span>${euro(total || 0)}</span></li></ul>` : ""}
       ${d.message ? `<div class="d-msg">${esc(d.message)}</div>` : ""}
@@ -189,7 +189,7 @@ function renderDemandes() {
 function renderSettings() {
   const f = $("#settingsForm"), s = S.settings;
   if (f.contains(document.activeElement) || f.dataset.dirty) return; // ne pas écraser une saisie en cours
-  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisValidite", "devisConditions", "weekendTexte", "delaiCommande", "clickCollectUrl"].forEach(k => f.elements[k].value = s[k] ?? "");
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisValidite", "devisConditions", "weekendTexte", "delaiCommande", "clickCollectUrl", "gmailScriptUrl"].forEach(k => f.elements[k].value = s[k] ?? "");
   setPhoto($("#heroPick"), s.heroImage);
   $("#horairesEdit").innerHTML = s.horaires.map((h, i) => `
     <div class="h-row ${h.ouvert ? "" : "off"}" data-i="${i}">
@@ -653,7 +653,7 @@ $("#catsEdit").onclick = e => {
 sf.onsubmit = e => {
   e.preventDefault();
   const f = sf.elements, p = {};
-  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisConditions", "weekendTexte", "delaiCommande", "clickCollectUrl"].forEach(k => p[k] = f[k].value.trim());
+  ["slogan", "intro", "distributeurTexte", "telephone", "email", "emailNotif", "adresse", "ville", "instagram", "facebook", "raisonSociale", "siret", "devisConditions", "weekendTexte", "delaiCommande", "clickCollectUrl", "gmailScriptUrl"].forEach(k => p[k] = f[k].value.trim());
   p.devisValidite = parseInt(f.devisValidite.value) || 30;
   p.heroImage = $("#heroPick").dataset.src || "";
   p.horaires = $$("#horairesEdit .h-row").map((r, i) => ({

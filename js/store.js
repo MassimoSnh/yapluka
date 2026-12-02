@@ -65,6 +65,7 @@ function demoStore() {
     async login() { localStorage.setItem(LS_AUTH, "1"); authListeners.forEach(cb => cb({ email: "demo" })); },
     async logout() { localStorage.removeItem(LS_AUTH); authListeners.forEach(cb => cb(null)); },
     async resetPassword() {},
+    async idToken() { return null; },
     async lireListe() { throw new Error("demo"); }
   };
 }
@@ -138,6 +139,7 @@ async function firebaseStore() {
     async login(email, pw) { await au.signInWithEmailAndPassword(auth, email, pw); },
     async logout() { await au.signOut(auth); },
     async resetPassword(email) { await au.sendPasswordResetEmail(auth, email); },
+    async idToken() { return auth.currentUser ? await auth.currentUser.getIdToken() : null; },
     // Lit une photo de liste de plats avec Gemini et renvoie [{ nom, prix }]
     async lireListe(dataUrl) {
       const { getAI, getGenerativeModel, GoogleAIBackend } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);

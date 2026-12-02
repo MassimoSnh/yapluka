@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=1796205867">
-  <link rel="stylesheet" href="css/machine.css?v=1796205867">
+  <link rel="stylesheet" href="css/admin.css?v=1796207498">
+  <link rel="stylesheet" href="css/machine.css?v=1796207498">
 </head>
 <body>
 
@@ -187,6 +187,7 @@
           <label>SIRET<input class="field" name="siret" inputmode="numeric"></label>
           <label>Validité des devis (jours)<input class="field" name="devisValidite" inputmode="numeric"></label>
           <label>Conditions en bas des devis<textarea class="field" name="devisConditions" rows="3"></textarea></label>
+          <label>Service d'envoi des devis (installé une fois)<input class="field" name="gmailScriptUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
           <label>Texte de la carte week-end<textarea class="field" name="weekendTexte" rows="3"></textarea></label>
           <label>Délai de commande<input class="field" name="delaiCommande"></label>
         </div>
@@ -225,6 +226,6 @@
 <div class="toast" id="toast"></div>
 <input type="file" accept="image/*" id="fileInput" hidden>
 
-<script type="module" src="js/admin.js?v=1796205867"></script>
+<script type="module" src="js/admin.js?v=1796207498"></script>
 </body>
 </html>
