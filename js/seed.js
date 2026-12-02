@@ -53,7 +53,7 @@ export const DISTRIB_EXEMPLE = [
 export const DEFAULT_SETTINGS = {
   nom: "Yapluka",
   slogan: "La solution repas, faite maison.",
-  intro: "Plats cuisinés du jour, snacking, pain et café à Saint-André-les-Vergers. En magasin dès 6h, au distributeur 24h/24, en Click & Collect, ou livrés dans votre entreprise.",
+  intro: "Plats cuisinés du jour, snacking, pain et café à Saint-André-les-Vergers. En magasin dès 6h, au distributeur 24h/24, en Click & Collect, ou en livraison.",
   annonce: { actif: false, texte: "" },
   telephone: "03 25 78 02 86",
   email: "yapluka.troyes@gmail.com",
