@@ -412,3 +412,19 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
 .footer-socials { display: flex; justify-content: center; gap: 16px; margin: 26px 0 8px; }
 .soc-rond { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; }
 .soc-rond svg { width: 28px; height: 28px; }
+/* Cartes « trois façons » : la photo prend la place restante, le texte ne passe jamais dessous */
+.pin-card:has(.pin-photo) { justify-content: flex-start; padding: 0 0 22px; gap: 2px; }
+.pin-card .pin-photo { position: static; inset: auto; flex: 1 1 0; min-height: 0; height: auto; width: 100%; margin-bottom: 12px; }
+.pin-card:has(.pin-photo) strong, .pin-card:has(.pin-photo) span { padding: 0 14px; line-height: 1.15; }
+@media (max-width: 640px) {
+  .pin-right { width: 74%; }
+  .pin-card { border-radius: 28px; }
+  .pin-card strong { font-size: 22px; }
+  .pin-card span { font-size: 14px; }
+}
+@media (max-width: 640px) {
+  .pin-sticky { padding-top: 64px; box-sizing: border-box; }
+  .pin-inner { gap: 18px; }
+  .pin-right { width: 100%; max-width: none; aspect-ratio: 16 / 10; }
+  .pin-title { font-size: clamp(34px, 10vw, 44px); }
+}
