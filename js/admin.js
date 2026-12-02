@@ -370,7 +370,7 @@ $("#pickDistrib").onclick = () => openPicker("distrib");
 let pinceau = null;
 function renderMachineAdmin() {
   const dist = S.items.filter(i => i.auDistributeur).sort(byOrder);
-  $("#pinceaux").innerHTML = dist.map(i => `<button class="chip ${pinceau === i.id ? "on" : ""}" data-pinceau="${i.id}">${esc(i.nom)}</button>`).join("")
+  if ($("#pinceaux")) $("#pinceaux").innerHTML = dist.map(i => `<button class="chip ${pinceau === i.id ? "on" : ""}" data-pinceau="${i.id}">${esc(i.nom)}</button>`).join("")
     + `<button class="chip ${pinceau === "__vide" ? "on" : ""}" data-pinceau="__vide">🧽 Vider</button>`;
   const nomP = pinceau === "__vide" ? "vider les casiers" : pinceau ? `mettre « ${esc(S.items.find(i => i.id === pinceau)?.nom || "")} »` : "";
   $("#pinceauHint").innerHTML = pinceau ? `✋ Touche les casiers pour <b>${nomP}</b>. <a href="#" id="stopPinceau">Terminé</a>` : `Touche un casier pour voir le plat, le marquer <b>vendu</b> ou le vider.`;
