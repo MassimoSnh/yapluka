@@ -230,3 +230,7 @@ function notifier(mode, d) {
 setInterval(() => { updateStatus(); state && renderSettings(state.settings); }, 60000);
 
 storePromise.then(store => store.subscribe(render));
+
+// Traiteur : on ne peut pas choisir une date à moins de 15 jours
+{ const d = new Date(); d.setDate(d.getDate() + 15); const min = d.toISOString().slice(0, 10);
+  document.querySelectorAll("input.date-15").forEach(i => { i.min = min; i.addEventListener("invalid", () => i.setCustomValidity(i.validity.rangeUnderflow ? "Pour le traiteur, il faut commander au moins 15 jours avant." : "")); i.addEventListener("input", () => i.setCustomValidity("")); }); }

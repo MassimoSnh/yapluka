@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Carte traiteur & week-end — Yapluka · Saint-André-les-Vergers</title>
-  <meta name="description" content="Commandez chez Yapluka pour vos week-ends, repas de famille et événements : petits fours, salades, plats chauds, desserts, prix par personne.">
+  <title>Carte traiteur — Yapluka · Saint-André-les-Vergers</title>
+  <meta name="description" content="Demandez un devis à Yapluka pour vos réunions, repas de famille et événements : petits fours, salades, plats chauds, desserts, prix par personne.">
   <meta name="theme-color" content="#F2F1EF">
-  <meta property="og:title" content="Yapluka — Carte traiteur & week-end">
-  <meta property="og:description" content="Petits fours, salades, plats chauds, desserts : composez votre commande en ligne.">
+  <meta property="og:title" content="Yapluka — Carte traiteur">
+  <meta property="og:description" content="Petits fours, salades, plats chauds, desserts : choisissez en ligne et demandez votre devis.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23B0161E'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23FBF6EE' font-family='Arial Black,Arial' font-weight='900'>Y</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1796237200">
-  <link rel="stylesheet" href="css/traiteur.css?v=1796237200">
+  <link rel="stylesheet" href="css/style.css?v=1796237521">
+  <link rel="stylesheet" href="css/traiteur.css?v=1796237521">
 </head>
 <body class="page-traiteur">
 
@@ -28,7 +28,7 @@
 
 <main>
   <section class="t-hero">
-    <p class="eyebrow">Traiteur · week-ends · événements</p>
+    <p class="eyebrow">Traiteur · entreprises · familles · événements</p>
     <h1><mark>La carte traiteur</mark></h1>
     <p class="lead" id="weekendTexte"></p>
     <p class="t-delai" id="delai"></p>
@@ -42,7 +42,7 @@
 
   <!-- Commande -->
   <section class="t-order" id="commande" hidden>
-    <h2>Ma commande</h2>
+    <h2>Ma demande de devis</h2>
     <ul class="t-recap" id="recap"></ul>
     <p class="t-total">Total estimé <b id="total2">0,00 €</b></p>
     <form id="orderForm" class="devis">
@@ -55,21 +55,21 @@
         <label>Email<input name="email" type="email" autocomplete="email"></label>
       </div>
       <div class="field-row">
-        <label>Pour le<input name="date" type="date" required></label>
+        <label>Pour le<input name="date" type="date" required class="date-15"></label>
         <label>Vers quelle heure ?<input name="heure" type="time"></label>
       </div>
       <label>Retrait ou livraison<select name="retrait"><option>Retrait au magasin</option><option>Livraison (entreprise)</option></select></label>
       <label>Un message ?<textarea name="message" rows="3" placeholder="Allergies, nombre de personnes, adresse de livraison…"></textarea></label>
-      <button class="btn btn-accent btn-block" type="submit">Envoyer ma commande</button>
-      <p class="form-ok" id="orderOk" hidden>Merci ! Votre commande est bien partie. Yapluka vous rappelle pour la confirmer.</p>
-      <p class="t-small">Ce n'est pas un paiement : la commande est confirmée par téléphone ou par devis.</p>
+      <button class="btn btn-accent btn-block" type="submit">Demander mon devis</button>
+      <p class="form-ok" id="orderOk" hidden>Merci ! Votre demande de devis est bien partie. Yapluka vous envoie le devis très vite.</p>
+      <p class="t-small">Ce n'est pas un paiement : vous recevez d'abord un devis, la commande est confirmée ensuite.</p>
     </form>
   </section>
 </main>
 
 <div class="basket" id="basket" hidden>
   <span><b id="count">0</b> article(s) · <b id="total">0,00 €</b></span>
-  <a href="#commande" class="btn btn-accent btn-small">Commander →</a>
+  <a href="#commande" class="btn btn-accent btn-small">Demander un devis →</a>
 </div>
 
 <footer class="footer">
@@ -77,6 +77,6 @@
   <div class="footer-row"><span id="footerInfo"></span><a href="index.html" class="footer-admin">Retour au site</a></div>
 </footer>
 
-<script type="module" src="js/traiteur.js?v=1796237200"></script>
+<script type="module" src="js/traiteur.js?v=1796237521"></script>
 </body>
 </html>

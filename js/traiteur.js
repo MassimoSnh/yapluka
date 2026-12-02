@@ -96,7 +96,7 @@ $("#orderForm").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector("button[type=submit]");
   const l = lignes(); if (!l.length) return;
-  const data = { type: "commande", ...Object.fromEntries(new FormData(f)), lignes: l.map(({ min, ...x }) => x), total: Math.round(l.reduce((a, x) => a + x.total, 0) * 100) / 100 };
+  const data = { type: "devis", ...Object.fromEntries(new FormData(f)), lignes: l.map(({ min, ...x }) => x), total: Math.round(l.reduce((a, x) => a + x.total, 0) * 100) / 100 };
   btn.disabled = true; btn.textContent = "Envoi…";
   try {
     const store = await storePromise;
@@ -107,9 +107,9 @@ $("#orderForm").addEventListener("submit", async e => {
     $("#recap").innerHTML = ""; $("#orderOk").scrollIntoView({ block: "center" });
   } catch (err) {
     const s = state.settings;
-    location.href = `mailto:${s.email}?subject=${encodeURIComponent("Commande traiteur")}&body=${encodeURIComponent(l.map(x => `${x.qte} x ${x.nom}`).join("\n") + "\n\n" + Object.entries(Object.fromEntries(new FormData(f))).map(([k, v]) => `${k} : ${v}`).join("\n"))}`;
+    location.href = `mailto:${s.email}?subject=${encodeURIComponent("Demande de devis traiteur")}&body=${encodeURIComponent(l.map(x => `${x.qte} x ${x.nom}`).join("\n") + "\n\n" + Object.entries(Object.fromEntries(new FormData(f))).map(([k, v]) => `${k} : ${v}`).join("\n"))}`;
   }
-  btn.disabled = false; btn.textContent = "Envoyer ma commande";
+  btn.disabled = false; btn.textContent = "Demander mon devis";
 });
 
 function notifier(mode, d) {
@@ -118,11 +118,15 @@ function notifier(mode, d) {
   fetch("https://formsubmit.co/ajax/" + encodeURIComponent(to), {
     method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      _subject: `Nouvelle commande traiteur : ${d.nom} (${euro(d.total)})`, _template: "table", _captcha: "false", _replyto: d.email || undefined,
+      _subject: `Nouvelle demande de devis traiteur : ${d.nom} (${euro(d.total)})`, _template: "table", _captcha: "false", _replyto: d.email || undefined,
       Nom: d.nom, Entreprise: d.societe, Téléphone: d.tel, Email: d.email, Pour_le: `${d.date} ${d.heure || ""}`, Retrait: d.retrait,
-      Commande: d.lignes.map(x => `${x.qte} × ${x.nom} = ${euro(x.total)}`).join(" | "), Total: euro(d.total), Message: d.message
+      Demande: d.lignes.map(x => `${x.qte} × ${x.nom} = ${euro(x.total)}`).join(" | "), Total: euro(d.total), Message: d.message
     })
   }).catch(() => {});
 }
 
 storePromise.then(store => store.subscribe(s => { state = s; render(); }));
+
+// Traiteur : on ne peut pas choisir une date à moins de 15 jours
+{ const d = new Date(); d.setDate(d.getDate() + 15); const min = d.toISOString().slice(0, 10);
+  document.querySelectorAll("input.date-15").forEach(i => { i.min = min; i.addEventListener("invalid", () => i.setCustomValidity(i.validity.rangeUnderflow ? "Pour le traiteur, il faut commander au moins 15 jours avant." : "")); i.addEventListener("input", () => i.setCustomValidity("")); }); }

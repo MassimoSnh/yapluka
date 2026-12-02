@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1796237200">
-  <link rel="stylesheet" href="css/machine.css?v=1796237200">
+  <link rel="stylesheet" href="css/style.css?v=1796237521">
+  <link rel="stylesheet" href="css/machine.css?v=1796237521">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Yapluka","servesCuisine":"Française, fait maison","priceRange":"€","telephone":"+33325780286","email":"yapluka.troyes@gmail.com",
    "address":{"@type":"PostalAddress","streetAddress":"96 avenue d'Echenilly","postalCode":"10120","addressLocality":"Saint-André-les-Vergers","addressCountry":"FR"},
@@ -33,7 +33,6 @@
     <a href="#commander">Nos plats</a>
     <a href="#distributeur">Distributeur</a>
     <a href="#traiteur">Traiteur</a>
-    <a href="traiteur.html">Carte week-end</a>
     <a href="#infos">Infos</a>
   </nav>
   <div class="nav-right">
@@ -172,14 +171,14 @@
   <!-- TRAITEUR -->
   <section class="section" id="traiteur">
     <div class="section-head reveal">
-      <p class="eyebrow">Traiteur entreprises</p>
+      <p class="eyebrow">Traiteur · entreprises, familles, événements</p>
       <h2>Vos réunions méritent mieux qu'un sandwich triangle.</h2>
-      <p class="lead">Des formules simples, préparées le jour même et livrées à l'heure.</p>
+      <p class="lead">Réunions, repas de famille, événements : des formules simples ou notre carte traiteur à composer. Demandez votre devis au moins 15 jours avant.</p>
     </div>
     <div class="formules" id="formules"></div>
     <a href="traiteur.html" class="carte-cta reveal">
-      <span><b>Voir la carte traiteur & week-end</b><small>Taboulé, petits fours, plats chauds, desserts… prix par personne. Composez votre commande en ligne.</small></span>
-      <span class="btn btn-accent">Commander →</span>
+      <span><b>Voir la carte traiteur</b><small>Taboulé, petits fours, plats chauds, desserts… prix par personne. Choisissez en ligne et recevez votre devis, au moins 15 jours avant.</small></span>
+      <span class="btn btn-accent">Demander un devis →</span>
     </a>
 
     <ol class="steps">
@@ -202,7 +201,7 @@
         <label>Téléphone<input name="tel" type="tel" autocomplete="tel"></label>
       </div>
       <div class="field-row">
-        <label>Date de l'événement<input name="date" type="date"></label>
+        <label>Date de l'événement<input name="date" type="date" class="date-15"></label>
         <label>Nombre de personnes<input name="personnes" type="number" min="1" inputmode="numeric"></label>
       </div>
       <label>Formule souhaitée<select name="formule" id="devisFormule"><option value="">Je ne sais pas encore</option></select></label>
@@ -256,6 +255,6 @@
   <a id="barIti" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Itinéraire</a>
 </nav>
 
-<script type="module" src="js/site.js?v=1796237200"></script>
+<script type="module" src="js/site.js?v=1796237521"></script>
 </body>
 </html>

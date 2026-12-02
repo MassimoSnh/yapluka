@@ -77,8 +77,8 @@ export const DEFAULT_SETTINGS = {
   siret: "",
   devisValidite: 30,
   devisConditions: "Devis valable 30 jours. Commande confirmée à réception du devis signé. Prix TTC.",
-  delaiCommande: "Commandez au moins 48 h à l'avance.",
-  weekendTexte: "Pour vos week-ends, repas de famille et événements : composez votre commande, on vous la prépare. Retrait le samedi sur rendez-vous."
+  delaiCommande: "Demandez votre devis au moins 15 jours à l'avance.",
+  weekendTexte: "Pour vos réunions, repas de famille et événements : choisissez sur la carte et demandez votre devis. Retrait sur rendez-vous ou livraison."
 };
 
 let n = 0;
@@ -147,7 +147,7 @@ export const DEFAULT_TRAITEUR = [
   tr({ nom: "Cocktail & apéritif", image: "img/photos/petits-fours-2.jpg", description: "Pièces salées et sucrées : mini-sandwichs, verrines, feuilletés, mignardises.", prix: 15, unite: "/ pers.", minimum: "dès 20 pers." })
 ];
 
-// ── Carte traiteur & week-end (prix par personne / à l'unité) ──
+// ── Carte traiteur (prix par personne / à l'unité) ──
 // ⚠️ Exemples de départ : seuls le taboulé (1,50 €/pers.) et les petits fours (5 € les 10) viennent de la gérante.
 export const CARTE_CATS = [
   { id: "aperitif", nom: "Apéritif & petits fours" },
