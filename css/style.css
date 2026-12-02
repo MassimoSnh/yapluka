@@ -392,7 +392,7 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
 .section.dark .m-legende { color: var(--cream); }
 @media (max-width: 1000px) { .distrib { grid-template-columns: 1fr; } }
 
-/* Anti-tremblement : la barre du menu garde toujours la même hauteur */
-.nav, .nav.scrolled { padding-top: 14px; padding-bottom: 14px; transition: background .3s, box-shadow .3s; }
-.nav.scrolled .logo-img { height: 44px; }
-@media (max-width: 760px) { .nav.scrolled .logo-img { height: 36px; } }
+/* Anti-tremblement : la barre rétrécit, mais on compense l'espace pour que la page ne bouge pas */
+.nav { transition: padding .3s var(--ease), margin .3s var(--ease), background .3s, box-shadow .3s; }
+.nav.scrolled { margin-bottom: 18px; }
+@media (max-width: 760px) { .nav.scrolled { margin-bottom: 12px; } }
