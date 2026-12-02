@@ -112,7 +112,7 @@ $("#orderForm").addEventListener("submit", async e => {
     const s = state.settings;
     location.href = `mailto:${s.email}?subject=${encodeURIComponent("Demande de devis traiteur")}&body=${encodeURIComponent(l.map(x => `${x.qte} x ${x.nom}`).join("\n") + "\n\n" + Object.entries(Object.fromEntries(new FormData(f))).map(([k, v]) => `${k} : ${v}`).join("\n"))}`;
   }
-  btn.disabled = false; btn.textContent = "Envoyer mon devis";
+  btn.disabled = false; btn.textContent = "Demander mon devis";
 });
 
 function notifier(mode, d) {
