@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1796205497">
-  <link rel="stylesheet" href="css/machine.css?v=1796205497">
+  <link rel="stylesheet" href="css/style.css?v=1796205580">
+  <link rel="stylesheet" href="css/machine.css?v=1796205580">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Yapluka","servesCuisine":"Française, fait maison","priceRange":"€","telephone":"+33325780286","email":"yapluka.troyes@gmail.com",
    "address":{"@type":"PostalAddress","streetAddress":"96 avenue d'Echenilly","postalCode":"10120","addressLocality":"Saint-André-les-Vergers","addressCountry":"FR"},
@@ -27,7 +27,7 @@
 
 <header class="nav" id="nav">
   <a href="#top" class="logo" aria-label="Yapluka, accueil">
-    <img src="img/logo.png" alt="Yapluka, la solution repas !" class="logo-img logo-dark"><img src="img/logo-blanc.png" alt="" aria-hidden="true" class="logo-img logo-light">
+    <img src="img/logo.png" alt="Yapluka, la solution repas !" class="logo-img">
   </a>
   <nav class="nav-links" id="navLinks">
     <a href="#jour">Aujourd'hui</a>
@@ -46,44 +46,68 @@
 
 <main id="top">
 
-  <!-- HERO : grande photo plein écran -->
-  <section class="hero2" id="hero">
-    <div class="hero2-media"><img id="heroImg" src="img/photos/barquettes-variees.jpg" alt="Les plats cuisinés Yapluka en barquettes"></div>
-    <div class="hero2-shade"></div>
-    <div class="hero2-content">
-      <p class="hero2-place up">Saint-André-les-Vergers · Troyes</p>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow reveal">Saint-André-les-Vergers · Troyes</p>
       <h1 class="hero-title" id="heroTitle">La solution repas, faite maison.</h1>
-      <p class="hero-intro up" id="heroIntro"></p>
-      <div class="hero-cta up">
-        <a href="#" class="btn btn-accent btn-xl cc-link" target="_blank" rel="noopener">Commander en Click & Collect</a>
-        <a href="#jour" class="btn btn-glass btn-xl">Les plats du jour</a>
+      <p class="hero-intro reveal" id="heroIntro"></p>
+      <div class="hero-cta reveal">
+        <a href="#" class="btn btn-accent cc-link" target="_blank" rel="noopener">🛍️ Commander en Click & Collect</a>
+        <a href="#jour" class="btn btn-ghost">Voir les plats du jour</a>
       </div>
     </div>
-    <a href="#statement" class="scroll-cue" aria-label="Descendre"><span></span></a>
+    <div class="hero-visual" id="heroVisual">
+      <div class="plate" id="plate">
+        <div class="plate-photo" id="platePhoto"></div>
+        <svg class="plate-art" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="190" fill="#fff"/>
+          <circle cx="200" cy="200" r="150" fill="#F4EBDD"/>
+          <path d="M120 170 q40 -60 100 -40 q50 20 60 70 q-50 -20 -90 0 q-40 15 -70 -30z" fill="#7DB37F"/>
+          <path d="M140 150 q20 -25 45 -15" stroke="#4E8A55" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="255" cy="250" r="34" fill="#E8553D"/>
+          <circle cx="245" cy="242" r="8" fill="#F28B78"/>
+          <circle cx="160" cy="255" r="26" fill="#F2B544"/>
+          <circle cx="198" cy="285" r="22" fill="#F2B544" opacity=".85"/>
+          <ellipse cx="275" cy="175" rx="28" ry="18" fill="#B04C7E" transform="rotate(-25 275 175)"/>
+          <circle cx="215" cy="215" r="10" fill="#1E4D3A"/>
+          <circle cx="232" cy="200" r="7" fill="#1E4D3A"/>
+          <circle cx="180" cy="210" r="6" fill="#FBF6EE"/>
+          <circle cx="195" cy="232" r="5" fill="#FBF6EE"/>
+          <circle cx="140" cy="215" r="5" fill="#FBF6EE"/>
+        </svg>
+      </div>
+      <aside class="ardoise" id="ardoise">
+        <p class="ardoise-date" id="ardoiseDate"></p>
+        <h2>Les plats du jour</h2>
+        <ul id="ardoiseList"><li class="skeleton"></li><li class="skeleton"></li></ul>
+        <a href="#jour" class="ardoise-link">Tout voir ↓</a>
+      </aside>
+      <span class="sticker sticker-1">La solution repas !</span>
+      <span class="sticker sticker-2">Distributeur 24h/24</span>
+    </div>
   </section>
 
-  <!-- PHRASE QUI S'ÉCLAIRE AU DÉFILEMENT -->
-  <section class="statement" id="statement">
-    <p class="statement-text" id="statementText">Chaque matin, on cuisine pour vous des plats maison, de saison et à petit prix. À emporter au magasin, au distributeur 24h/24, ou livrés dans votre entreprise.</p>
-  </section>
+  <!-- BANDEAU DÉFILANT -->
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee">
+    <span>Plats cuisinés</span><span>•••</span><span>Snacking</span><span>•••</span><span>Pain & café</span><span>•••</span><span>Distributeur 24h/24</span><span>•••</span><span>Click & Collect</span><span>•••</span><span>Traiteur entreprises</span><span>•••</span>
+    <span>Plats cuisinés</span><span>•••</span><span>Snacking</span><span>•••</span><span>Pain & café</span><span>•••</span><span>Distributeur 24h/24</span><span>•••</span><span>Click & Collect</span><span>•••</span><span>Traiteur entreprises</span><span>•••</span>
+  </div></div>
 
   <!-- AUJOURD'HUI -->
   <section class="section" id="jour">
-    <div class="section-head rail-head reveal">
-      <div>
-        <p class="eyebrow" id="jourDate">Aujourd'hui</p>
-        <h2>Les plats du jour</h2>
-        <p class="lead">Préparés ce matin, jusqu'à épuisement. <span id="jourNom" hidden></span></p>
-      </div>
-      <div class="rail-nav"><button class="rail-btn" data-dir="-1" aria-label="Plats précédents">←</button><button class="rail-btn" data-dir="1" aria-label="Plats suivants">→</button></div>
+    <div class="section-head reveal">
+      <p class="eyebrow">Magasin, distributeur et Click & Collect</p>
+      <h2><mark>Plats cuisinés du jour</mark></h2>
+      <p class="lead">Ce <span id="jourNom">jour</span>, jusqu'à épuisement.</p>
     </div>
-    <div class="rail" id="jourGrid"></div>
+    <div class="jour-grid" id="jourGrid"></div>
     <div class="cc-band reveal">
       <div>
         <h3>Click & Collect</h3>
-        <ol class="cc-steps"><li><b>1</b>Choisissez vos plats</li><li><b>2</b>Payez en ligne</li><li><b>3</b>Récupérez sans attendre</li></ol>
+        <ol class="cc-steps"><li><b>1</b>Choisissez vos plats en ligne</li><li><b>2</b>Payez et choisissez l'heure</li><li><b>3</b>Récupérez sans attendre</li></ol>
       </div>
-      <a href="#" class="btn btn-accent btn-xl cc-link" target="_blank" rel="noopener">Commander maintenant</a>
+      <a href="#" class="btn btn-accent cc-link" target="_blank" rel="noopener">Commander maintenant →</a>
     </div>
   </section>
 
@@ -94,21 +118,30 @@
         <div class="pin-left">
           <p class="eyebrow">Yapluka, trois façons</p>
           <div class="pin-titles">
-            <h2 class="pin-title is-active" data-i="0">Au magasin,<br>dès 6h.</h2>
+            <h2 class="pin-title is-active" data-i="0">Sur place,<br>à emporter.</h2>
             <h2 class="pin-title" data-i="1">Au distributeur,<br>24h/24.</h2>
-            <h2 class="pin-title" data-i="2">Au bureau,<br>pour l'équipe.</h2>
+            <h2 class="pin-title" data-i="2">Chez vous,<br>au bureau.</h2>
           </div>
           <div class="pin-texts">
-            <p class="pin-text is-active" data-i="0">Café, pain, viennoiseries et plats cuisinés à emporter. Ou commandez en Click & Collect et passez récupérer.</p>
-            <p class="pin-text" data-i="1">Une petite faim à 22h ? Le distributeur devant le magasin est rempli de nos plats, 7 jours sur 7.</p>
-            <p class="pin-text" data-i="2">Plateaux-repas, buffets, petits fours : on prépare vos réunions et vos événements.</p>
+            <p class="pin-text is-active" data-i="0">Passez au magasin dès 6h, ou commandez en Click & Collect et récupérez vos plats sans attendre.</p>
+            <p class="pin-text" data-i="1">Une petite faim à 22h ? Le distributeur devant le magasin est rempli de nos plats cuisinés, 24h/24 et 7j/7.</p>
+            <p class="pin-text" data-i="2">Plateaux-repas, buffets, petits-déjeuners : on prépare et on livre vos réunions et événements.</p>
           </div>
           <div class="pin-dots"><i class="is-active"></i><i></i><i></i></div>
         </div>
         <div class="pin-right">
-          <figure class="pin-card is-active" data-i="0"><img src="img/photos/quiches.jpg" alt="Quiches maison Yapluka" class="pin-photo"><figcaption><strong>6h – 15h</strong><span>du lundi au vendredi</span></figcaption></figure>
-          <figure class="pin-card" data-i="1"><img src="img/photos/barquettes-riz.jpg" alt="Barquettes de plats cuisinés" class="pin-photo"><figcaption><strong>24h/24 · 7j/7</strong><span>paiement par carte</span></figcaption></figure>
-          <figure class="pin-card" data-i="2"><img src="img/photos/petits-fours-2.jpg" alt="Petits fours traiteur" class="pin-photo"><figcaption><strong>Traiteur</strong><span>sur commande</span></figcaption></figure>
+          <div class="pin-card is-active" data-i="0" style="--c:#F3D3D4">
+            <img src="img/photos/quiches.jpg" alt="Quiches maison Yapluka" class="pin-photo">
+            <strong>6h – 15h</strong><span>du lundi au vendredi</span>
+          </div>
+          <div class="pin-card" data-i="1" style="--c:#E4E2DE">
+            <img src="img/photos/barquettes-riz.jpg" alt="Barquettes de plats cuisinés" class="pin-photo">
+            <strong>24h/24 · 7j/7</strong><span>paiement par carte uniquement</span>
+          </div>
+          <div class="pin-card" data-i="2" style="--c:#F4EDB8">
+            <img src="img/photos/petits-fours-2.jpg" alt="Petits fours traiteur" class="pin-photo">
+            <strong>Traiteur entreprises</strong><span>retrait le samedi sur rendez-vous</span>
+          </div>
         </div>
       </div>
     </div>
@@ -241,6 +274,6 @@
   <a id="barIti" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Itinéraire</a>
 </nav>
 
-<script type="module" src="js/site.js?v=1796205497"></script>
+<script type="module" src="js/site.js?v=1796205580"></script>
 </body>
 </html>
