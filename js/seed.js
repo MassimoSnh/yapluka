@@ -159,7 +159,7 @@ export const CARTE_CATS = [
 ];
 
 let c = 0;
-const ca = (o) => ({ id: "ca" + (++c), description: "", regimes: [], image: "", dispo: true, aVerifier: true, min: 1, pas: 1, ordre: c, ...o });
+const ca = (o) => ({ id: "ca" + (++c), description: "", regimes: ["classique"], image: "", dispo: true, aVerifier: true, min: 1, pas: 1, ordre: c, ...o });
 
 export const DEFAULT_CARTE = [
   ca({ nom: "Petits fours salés", description: "Mini-quiches, feuilletés, cakes… assortiment du moment", prix: 5, unite: "les 10", categorie: "aperitif", image: "img/photos/petits-fours-3.jpg", aVerifier: false }),
@@ -167,13 +167,13 @@ export const DEFAULT_CARTE = [
   ca({ nom: "Feuilletés apéritif", prix: 5, unite: "les 10", categorie: "aperitif", image: "img/photos/petits-fours.jpg" }),
   ca({ nom: "Taboulé", prix: 1.5, unite: "/ pers.", categorie: "froid", regimes: ["vege", "sansPorc"], aVerifier: false }),
   ca({ nom: "Salade de pâtes", prix: 1.5, unite: "/ pers.", categorie: "froid", regimes: ["vege", "sansPorc"], image: "img/photos/salades-pates.jpg" }),
-  ca({ nom: "Salade piémontaise", prix: 1.8, unite: "/ pers.", categorie: "froid", regimes: [] }),
+  ca({ nom: "Salade piémontaise", prix: 1.8, unite: "/ pers.", categorie: "froid", regimes: ["classique"] }),
   ca({ nom: "Carottes râpées", prix: 1.2, unite: "/ pers.", categorie: "froid", regimes: ["vege", "sansPorc"] }),
   ca({ nom: "Salade composée", description: "Selon la saison", prix: 2.5, unite: "/ pers.", categorie: "froid", image: "img/photos/salades-composees.jpg" }),
-  ca({ nom: "Bouchée à la reine", prix: 7.5, unite: "/ pers.", categorie: "chaud", min: 6, regimes: ["sansPorc"], image: "img/photos/bouchees-reine.jpg" }),
-  ca({ nom: "Lasagnes de bœuf", prix: 7, unite: "/ pers.", categorie: "chaud", min: 6, regimes: ["sansPorc"] }),
+  ca({ nom: "Bouchée à la reine", prix: 7.5, unite: "/ pers.", categorie: "chaud", min: 6, regimes: ["classique", "sansPorc"], image: "img/photos/bouchees-reine.jpg" }),
+  ca({ nom: "Lasagnes de bœuf", prix: 7, unite: "/ pers.", categorie: "chaud", min: 6, regimes: ["classique", "sansPorc"] }),
   ca({ nom: "Choucroute garnie", prix: 9.5, unite: "/ pers.", categorie: "chaud", min: 6, image: "img/photos/choucroute.jpg" }),
-  ca({ nom: "Hachis parmentier", prix: 6.5, unite: "/ pers.", categorie: "chaud", min: 6, regimes: ["sansPorc"], image: "img/photos/gratin.jpg" }),
+  ca({ nom: "Hachis parmentier", prix: 6.5, unite: "/ pers.", categorie: "chaud", min: 6, regimes: ["classique", "sansPorc"], image: "img/photos/gratin.jpg" }),
   ca({ nom: "Curry de légumes & riz", prix: 6.5, unite: "/ pers.", categorie: "chaud", min: 6, regimes: ["vege", "sansPorc"] }),
   ca({ nom: "Quiche lorraine entière", description: "8 parts", prix: 18, unite: "pièce", categorie: "quiches", image: "img/photos/quiches.jpg" }),
   ca({ nom: "Quiche aux légumes entière", description: "8 parts", prix: 18, unite: "pièce", categorie: "quiches", regimes: ["vege", "sansPorc"] }),
@@ -187,8 +187,7 @@ export const DEFAULT_CARTE = [
 ];
 
 export const REGIMES = {
-  vege: { label: "Végé", emoji: "🌱" },
-  vegan: { label: "Vegan", emoji: "🌿" },
-  sansPorc: { label: "Sans porc", emoji: "🐷" },
-  sansLactose: { label: "Sans lactose", emoji: "🥛" }
+  vege: { label: "Végétarien", emoji: "🌱" },
+  classique: { label: "Classique", emoji: "🍽️" },
+  sansPorc: { label: "Sans porc", emoji: "🐷" }
 };
