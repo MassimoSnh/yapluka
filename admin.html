@@ -9,12 +9,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Yapluka">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23B0161E'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23FBF6EE' font-family='Arial Black,Arial' font-weight='900'>Y</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=1796238436">
-  <link rel="stylesheet" href="css/machine.css?v=1796238436">
+  <link rel="stylesheet" href="css/admin.css?v=1796240052">
+  <link rel="stylesheet" href="css/machine.css?v=1796240052">
 </head>
 <body>
 
@@ -52,6 +53,7 @@
   <main class="views">
     <!-- AUJOURD'HUI -->
     <section class="view" data-view="jour">
+      <button class="install-app" id="installApp" hidden><span>📲</span><b>Mettre l'appli sur mon téléphone</b><small>Une icône Yapluka sur ton écran, comme une vraie appli</small></button>
       <div class="tiles">
         <button class="tile big" data-go="photo"><span class="ti">📸</span><b>Ajouter mes plats</b><small>Prends ta liste en photo</small></button>
         <button class="tile" data-go="jour"><span class="ti">⭐</span><b>Plats du jour</b><small>Choisir</small></button>
@@ -230,6 +232,6 @@
 <div class="toast" id="toast"></div>
 <input type="file" accept="image/*" id="fileInput" hidden>
 
-<script type="module" src="js/admin.js?v=1796238436"></script>
+<script type="module" src="js/admin.js?v=1796240052"></script>
 </body>
 </html>

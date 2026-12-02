@@ -789,3 +789,35 @@ function majTiles() {
 }
 
 setTab("jour");
+
+/* ───────── Mettre l'appli sur l'écran d'accueil ───────── */
+{
+  const btn = $("#installApp");
+  const dejaInstallee = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  let invite = null;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; });
+  addEventListener("appinstalled", () => { btn.hidden = true; toast("L'appli est sur ton téléphone ✓"); });
+  btn.hidden = dejaInstallee;
+  btn.onclick = async () => {
+    if (invite) { invite.prompt(); const r = await invite.userChoice; invite = null; if (r.outcome === "accepted") btn.hidden = true; return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    openSheet(ios ? `
+      <h2>Mettre l'appli sur ton iPhone</h2>
+      <ol class="install-steps">
+        <li><b>1</b><span>En bas de l'écran, touche le bouton <b>Partager</b> <span class="ico-share">⬆︎</span> (le carré avec une flèche vers le haut).</span></li>
+        <li><b>2</b><span>Descends un peu et touche <b>« Sur l'écran d'accueil »</b>.</span></li>
+        <li><b>3</b><span>Touche <b>« Ajouter »</b> en haut à droite.</span></li>
+      </ol>
+      <p class="hint">L'icône Yapluka apparaît sur ton écran. Ensuite, tu ouvres ton appli comme les autres, sans chercher le site.</p>
+      <button class="btn primary big" style="width:100%" onclick="document.getElementById('sheetBg').click()">J'ai compris</button>` : `
+      <h2>Mettre l'appli sur ton téléphone</h2>
+      <ol class="install-steps">
+        <li><b>1</b><span>En haut à droite, touche les <b>trois petits points ⋮</b>.</span></li>
+        <li><b>2</b><span>Touche <b>« Ajouter à l'écran d'accueil »</b> ou <b>« Installer l'application »</b>.</span></li>
+        <li><b>3</b><span>Confirme avec <b>« Installer »</b> ou <b>« Ajouter »</b>.</span></li>
+      </ol>
+      <p class="hint">L'icône Yapluka apparaît sur ton écran. Ensuite, tu ouvres ton appli comme les autres, sans chercher le site.</p>
+      <button class="btn primary big" style="width:100%" onclick="document.getElementById('sheetBg').click()">J'ai compris</button>`);
+  };
+}

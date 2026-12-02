@@ -233,3 +233,14 @@ p { margin: 0; }
 .dist-lu .dl-bas small { color: #777; line-height: 1.3; }
 .dist-lu .dl-prix { display: flex; align-items: center; gap: 4px; font-weight: 700; flex: none; }
 .dist-lu .dl-prix input { width: 84px; font: inherit; padding: 8px; border-radius: 10px; border: 2px solid #e3e1dc; text-align: right; }
+
+/* Bouton « Mettre l'appli sur mon téléphone » */
+.install-app { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; width: 100%; text-align: left; margin: 0 0 14px; padding: 16px 18px; border: 0; border-radius: 20px; background: #F4EA5A; color: #161412; font: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+.install-app[hidden] { display: none; }
+.install-app span { grid-row: 1 / 3; font-size: 34px; }
+.install-app b { font-size: 1.08em; }
+.install-app small { color: #4a463f; }
+.install-steps { list-style: none; padding: 0; margin: 6px 0 14px; display: grid; gap: 14px; }
+.install-steps li { display: flex; gap: 14px; align-items: flex-start; font-size: 1.05em; line-height: 1.4; }
+.install-steps li > b { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #B0161E; color: #fff; display: grid; place-items: center; }
+.ico-share { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 2px solid currentColor; border-radius: 6px; font-size: 14px; vertical-align: middle; }
