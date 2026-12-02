@@ -391,3 +391,8 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
 .m-tip { text-align: center; font-size: 14px; color: rgba(242,241,239,.7); margin-top: 6px; }
 .section.dark .m-legende { color: var(--cream); }
 @media (max-width: 1000px) { .distrib { grid-template-columns: 1fr; } }
+
+/* Anti-tremblement : la barre du menu garde toujours la même hauteur */
+.nav, .nav.scrolled { padding-top: 14px; padding-bottom: 14px; transition: background .3s, box-shadow .3s; }
+.nav.scrolled .logo-img { height: 44px; }
+@media (max-width: 760px) { .nav.scrolled .logo-img { height: 36px; } }

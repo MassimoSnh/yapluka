@@ -199,7 +199,7 @@ function setupScroll() {
   const frame = () => {
     ticking = false;
     const y = scrollY, vh = innerHeight;
-    nav.classList.toggle("scrolled", y > 10);
+    if (y > 24) nav.classList.add("scrolled"); else if (y < 4) nav.classList.remove("scrolled");
 
     if (!reduceMotion) {
       // Hero : l'assiette tourne doucement, l'ardoise remonte un peu plus vite (parallaxe léger)
