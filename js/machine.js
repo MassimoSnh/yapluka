@@ -63,7 +63,7 @@ export function ficheCasier(state, n) {
     <p class="f-num">Casier n° ${n} · ${vendu ? "déjà vendu" : "disponible maintenant"}</p>
     <h3>${esc(p.nom)}</h3>
     ${p.description ? `<p>${esc(p.description)}</p>` : ""}
-    <p class="f-prix">${euro(p.prix)}</p>
+    <p class="f-prix">${euro(p.prix)}${p.poids ? `<small class="f-poids"> · ${esc(p.poids)}</small>` : ""}</p>
     ${p.tags?.length ? `<div class="f-tags">${p.tags.map(t => TAGS[t] ? `<span>${TAGS[t].emoji} ${TAGS[t].label}</span>` : "").join("")}</div>` : ""}
     ${allerg ? `<p class="f-allerg"><b>Allergènes :</b> ${esc(allerg)}</p>` : `<p class="f-allerg">Allergènes : renseignez-vous au magasin.</p>`}
     ${vendu ? "" : `<p class="f-surplace">À acheter sur place, directement à la machine.</p>`}

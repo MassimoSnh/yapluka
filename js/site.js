@@ -56,7 +56,7 @@ function renderSettings(s) {
   if (mf.src !== src) mf.src = src;
   document.querySelectorAll(".cc-link").forEach(a => a.href = s.clickCollectUrl || "#commander");
   $("#barTel").href = tel; $("#barIti").href = $("#itiBtn").href;
-  $("#igLink").href = s.instagram; $("#fbLink").href = s.facebook; $("#mailLink").href = "mailto:" + s.email;
+  $("#igLink").href = s.instagram; $("#fbLink").href = s.facebook; $("#igFoot").href = s.instagram; $("#fbFoot").href = s.facebook; $("#mailLink").href = "mailto:" + s.email;
   $("#footerSociete").textContent = `© ${new Date().getFullYear()} ${s.nom} · ${s.societe || ""}`;
 
   // Horaires

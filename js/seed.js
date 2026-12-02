@@ -28,14 +28,27 @@ export const ALLERGENES = {
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
 // Remplissage de départ du distributeur (casier n° → plat), à refaire depuis la gestion
+// Remplissage réel du distributeur, lu sur la photo de l'écran (6 colonnes de 6 casiers)
 const REMPLISSAGE = [
-  ["Choucroute garnie", 3], ["Endives au jambon", 3], ["Tagliatelles carbonara", 3], ["Tortellini au bœuf", 3],
-  ["Saumon sauce ciboulette", 3], ["Pavé de grenadier sauce fruits de mer", 3], ["Nouilles chinoises aux légumes sautés", 3],
-  ["Sandwich du jour", 3], ["Salade composée du jour", 2], ["Salade poulet croustillant", 2], ["Tarte aux pommes", 2],
-  ["Fondant au chocolat", 2], ["Fromage blanc, coulis de fruits rouges", 2], ["Ananas frais", 1]
+  ["Œufs à la florentine", 1, 6], ["Tagliatelles carbonara", 7, 12], ["Tartiflette", 13, 18],
+  ["Choucroute garnie", 19, 21], ["Saumon sauce basilic", 22, 24], ["Salade façon César", 25, 27],
+  ["Quiche lorraine & velouté de céleri", 28, 28], ["Velouté butternut & feuilleté au comté", 29, 29], ["Quiche lorraine & velouté de céleri", 30, 30],
+  ["Saucisse de Morteau aux lentilles", 31, 32], ["Sot-l'y-laisse sauce forestière", 33, 33], ["Bouchée à la reine", 34, 35],
+  ["Panier anti-gaspi choucroute", 36, 36]
 ];
 const CASIERS = {};
-{ let n = 1; for (const [nom, q] of REMPLISSAGE) for (let k = 0; k < q; k++) CASIERS[n++] = { item: nom, vendu: [2, 8, 20].includes(n - 1) }; }
+for (const [nom, a, b] of REMPLISSAGE) for (let n = a; n <= b; n++) CASIERS[n] = { item: nom, vendu: false };
+
+// Ce que la lecture de la photo renvoie pour l'écran ci-dessus (sert d'exemple en mode démo)
+export const DISTRIB_EXEMPLE = [
+  ["OEUFS A LA FLORENTINE", "vegetarien", 8, "0,60 kg", 1, 6], ["TAGLIATELLES CARBONARA", "avec lardons porc", 8, "0,66 kg", 7, 12],
+  ["TARTIFLETTE", "", 9.9, "0,65 kg", 13, 18], ["CHOUCROUTE GARNIE", "", 9.9, "0,66 kg", 19, 21],
+  ["SAUMON ET SON ACCOMPAGNEMENT", "sauce basilic", 10.9, "0,55 kg", 22, 24], ["SALADE FACON CESAR", "poulet roti", 6, "0,42 kg", 25, 27],
+  ["QUICHE LORRAINE VELOUTE", "celeri", 6.9, "0,35 kg", 28, 28], ["VELOUTE ET FEUILLETE", "butternut/comte", 8.4, "0,35 kg", 29, 29],
+  ["QUICHE LORRAINE VELOUTE", "celeri", 6.9, "0,35 kg", 30, 30], ["SAUCISSE MORTEAU LENTILLES", "", 9.9, "0,55 kg", 31, 32],
+  ["SOT L Y LAISSE", "sauce forestiere", 9.9, "0,55 kg", 33, 33], ["BOUCHEE A LA REINE", "volailles champi", 9.9, "0,55 kg", 34, 35],
+  ["GASPI PANIER A CHOUCROUTE", "choucroute de la veille", 5, "0,40 kg", 36, 36]
+].flatMap(([nom, detail, prix, poids, a, b]) => Array.from({ length: b - a + 1 }, (_, k) => ({ n: a + k, nom, detail, prix, poids })));
 
 export const DEFAULT_SETTINGS = {
   nom: "Yapluka",
@@ -79,13 +92,23 @@ const it = (o) => ({
 const PLAT = 9.9;
 export const DEFAULT_ITEMS = [
   // — Plats du jour (affiche du mardi 1er décembre)
-  it({ nom: "Choucroute garnie", image: "img/photos/choucroute.jpg", prix: PLAT, categorie: "plats", duJour: true, auDistributeur: true }),
-  it({ nom: "Endives au jambon", prix: PLAT, categorie: "plats", duJour: true, auDistributeur: true }),
-  it({ nom: "Tagliatelles carbonara", prix: PLAT, categorie: "plats", duJour: true, auDistributeur: true }),
-  it({ nom: "Tortellini au bœuf", description: "Sauce tomate et emmental râpé", prix: PLAT, categorie: "plats", duJour: true, auDistributeur: true }),
-  it({ nom: "Saumon sauce ciboulette", description: "Riz et poêlée de légumes", prix: PLAT, categorie: "plats", duJour: true, auDistributeur: true }),
-  it({ nom: "Pavé de grenadier sauce fruits de mer", description: "Riz et brocolis", prix: PLAT, categorie: "plats", duJour: true, auDistributeur: true }),
-  it({ nom: "Nouilles chinoises aux légumes sautés", prix: PLAT, categorie: "plats", tags: ["vege"], duJour: true, auDistributeur: true }),
+  it({ nom: "Choucroute garnie", image: "img/photos/choucroute.jpg", prix: 9.9, poids: "0,66 kg", categorie: "plats", duJour: true, auDistributeur: true, aVerifier: false }),
+  it({ nom: "Endives au jambon", prix: PLAT, categorie: "plats", duJour: true }),
+  it({ nom: "Tagliatelles carbonara", description: "Avec lardons (porc)", prix: 8, poids: "0,66 kg", categorie: "plats", duJour: true, auDistributeur: true, aVerifier: false }),
+  it({ nom: "Tortellini au bœuf", description: "Sauce tomate et emmental râpé", prix: PLAT, categorie: "plats", duJour: true }),
+  it({ nom: "Saumon sauce ciboulette", description: "Riz et poêlée de légumes", prix: PLAT, categorie: "plats", duJour: true }),
+  it({ nom: "Pavé de grenadier sauce fruits de mer", description: "Riz et brocolis", prix: PLAT, categorie: "plats", duJour: true }),
+  it({ nom: "Nouilles chinoises aux légumes sautés", prix: PLAT, categorie: "plats", tags: ["vege"], duJour: true }),
+  // — Distributeur (lus sur la photo de l'écran de la machine)
+  it({ nom: "Œufs à la florentine", description: "Végétarien", prix: 8, poids: "0,60 kg", categorie: "plats", tags: ["vege"], auDistributeur: true, aVerifier: false }),
+  it({ nom: "Tartiflette", prix: 9.9, poids: "0,65 kg", categorie: "plats", auDistributeur: true, aVerifier: false }),
+  it({ nom: "Salade façon César", description: "Poulet rôti", prix: 6, poids: "0,42 kg", categorie: "snacking", auDistributeur: true, aVerifier: false }),
+  it({ nom: "Quiche lorraine & velouté de céleri", prix: 6.9, poids: "0,35 kg", categorie: "plats", auDistributeur: true }),
+  it({ nom: "Velouté butternut & feuilleté au comté", prix: 8.4, poids: "0,35 kg", categorie: "plats", auDistributeur: true }),
+  it({ nom: "Saucisse de Morteau aux lentilles", prix: 9.9, poids: "0,55 kg", categorie: "plats", auDistributeur: true, aVerifier: false }),
+  it({ nom: "Sot-l'y-laisse sauce forestière", prix: 9.9, poids: "0,55 kg", categorie: "plats", auDistributeur: true, aVerifier: false }),
+  it({ nom: "Bouchée à la reine", description: "Volaille et champignons", prix: 9.9, poids: "0,55 kg", categorie: "plats", auDistributeur: true, aVerifier: false }),
+  it({ nom: "Panier anti-gaspi choucroute", prix: 5, poids: "0,40 kg", categorie: "plats", auDistributeur: true }),
   // — Autres plats de la semaine
   it({ nom: "Chili con carne et riz", prix: PLAT, categorie: "plats" }),
   it({ nom: "Lasagnes de bœuf bolognaise", prix: PLAT, categorie: "plats" }),
@@ -96,20 +119,20 @@ export const DEFAULT_ITEMS = [
   it({ nom: "Poulet mafé et riz", prix: PLAT, categorie: "plats" }),
   it({ nom: "Émincé de volaille à l'estragon", image: "img/photos/barquette-volaille.jpg", description: "Riz et haricots verts", prix: PLAT, categorie: "plats" }),
   it({ nom: "Boudin blanc sauce Vallée d'Auge", image: "img/photos/gratin.jpg", description: "Gratin de pommes de terre et brocolis", prix: PLAT, categorie: "plats" }),
-  it({ nom: "Saumon sauce basilic", description: "Riz et brocolis", prix: PLAT, categorie: "plats" }),
+  it({ nom: "Saumon sauce basilic", description: "Et son accompagnement", prix: 10.9, poids: "0,55 kg", categorie: "plats", auDistributeur: true, aVerifier: false }),
   it({ nom: "Curry de légumes et semoule", prix: PLAT, categorie: "plats", tags: ["vege"] }),
   it({ nom: "Rougail végétarien", prix: PLAT, categorie: "plats", tags: ["vege"] }),
   it({ nom: "Bouchée à la reine", description: "Feuilleté, volaille et champignons", image: "img/photos/bouchees-reine.jpg", prix: PLAT, categorie: "plats" }),
   // — Snacking, desserts, épicerie
-  it({ nom: "Sandwich du jour", prix: 4.5, categorie: "snacking", auDistributeur: true }),
-  it({ nom: "Salade composée du jour", image: "img/photos/salades-composees.jpg", prix: 7.5, categorie: "snacking", auDistributeur: true }),
-  it({ nom: "Salade poulet croustillant", image: "img/photos/salade-poulet.jpg", prix: 8.5, categorie: "snacking", auDistributeur: true }),
+  it({ nom: "Sandwich du jour", prix: 4.5, categorie: "snacking" }),
+  it({ nom: "Salade composée du jour", image: "img/photos/salades-composees.jpg", prix: 7.5, categorie: "snacking" }),
+  it({ nom: "Salade poulet croustillant", image: "img/photos/salade-poulet.jpg", prix: 8.5, categorie: "snacking" }),
   it({ nom: "Quiche maison", description: "La part", image: "img/photos/quiches.jpg", prix: 4.5, categorie: "snacking", tags: ["maison"] }),
   it({ nom: "Friand / feuilleté", image: "img/photos/friands.jpg", prix: 3.9, categorie: "snacking" }),
-  it({ nom: "Tarte aux pommes", image: "img/photos/desserts.jpg", description: "La part", prix: 3.5, categorie: "desserts", tags: ["maison"], auDistributeur: true }),
-  it({ nom: "Fondant au chocolat", description: "La part", prix: 3.5, categorie: "desserts", tags: ["maison"], auDistributeur: true }),
-  it({ nom: "Fromage blanc, coulis de fruits rouges", prix: 2.8, categorie: "desserts", auDistributeur: true }),
-  it({ nom: "Ananas frais", prix: 2.8, categorie: "desserts", auDistributeur: true }),
+  it({ nom: "Tarte aux pommes", image: "img/photos/desserts.jpg", description: "La part", prix: 3.5, categorie: "desserts", tags: ["maison"] }),
+  it({ nom: "Fondant au chocolat", description: "La part", prix: 3.5, categorie: "desserts", tags: ["maison"] }),
+  it({ nom: "Fromage blanc, coulis de fruits rouges", prix: 2.8, categorie: "desserts" }),
+  it({ nom: "Ananas frais", prix: 2.8, categorie: "desserts" }),
   it({ nom: "Miel du Rucher de Moirey", description: "Producteur local de Dierrey-Saint-Julien (Aube). Plusieurs variétés et pollen de fleurs.", prix: 8.5, categorie: "epicerie", tags: ["local", "nouveau"] }),
   it({ nom: "Café", prix: 1.5, categorie: "boissons" })
 ];

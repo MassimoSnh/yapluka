@@ -1,9 +1,9 @@
 // Couche de données : Firebase (en ligne) ou navigateur (mode démo)
 import { firebaseConfig, aiModel } from "./config.js";
-import { DEFAULT_SETTINGS, DEFAULT_ITEMS, DEFAULT_TRAITEUR, DEFAULT_CARTE } from "./seed.js";
+import { DEFAULT_SETTINGS, DEFAULT_ITEMS, DEFAULT_TRAITEUR, DEFAULT_CARTE, DISTRIB_EXEMPLE } from "./seed.js";
 
 const DEMO = !firebaseConfig.apiKey;
-const LS_KEY = "yapluka-demo-v7";
+const LS_KEY = "yapluka-demo-v8";
 const LS_AUTH = "yapluka-demo-auth";
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -66,7 +66,9 @@ function demoStore() {
     async logout() { localStorage.removeItem(LS_AUTH); authListeners.forEach(cb => cb(null)); },
     async resetPassword() {},
     async idToken() { return null; },
-    async lireListe() { throw new Error("demo"); }
+    async lireListe() { throw new Error("demo"); },
+    // Démo : renvoie la lecture de la vraie photo de l'écran prise par la gérante
+    async lireDistributeur() { await new Promise(r => setTimeout(r, 1200)); return DISTRIB_EXEMPLE.map(c => ({ ...c })); }
   };
 }
 
@@ -152,6 +154,26 @@ Réponds uniquement en JSON : {"plats":[{"nom":"Hachis parmentier","prix":9.8}]}
       const res = await model.generateContent([prompt, { inlineData: { data, mimeType: head.match(/:(.*?);/)[1] } }]);
       const json = JSON.parse(res.response.text().replace(/^```json|```$/g, "").trim());
       return (json.plats || []).filter(p => p && p.nom).map(p => ({ nom: String(p.nom).trim(), prix: typeof p.prix === "number" ? p.prix : null }));
+    },
+    // Photo de l'écran du distributeur : 36 casiers (6 colonnes de 6), numéro en bas à gauche de chaque case
+    async lireDistributeur(dataUrl, platsConnus = []) {
+      const { getAI, getGenerativeModel, GoogleAIBackend } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
+      const ai = getAI(app, { backend: new GoogleAIBackend() });
+      const model = getGenerativeModel(ai, { model: aiModel, generationConfig: { responseMimeType: "application/json", temperature: 0 } });
+      const [head, data] = dataUrl.split(",");
+      const prompt = `Cette photo montre l'écran tactile d'un distributeur automatique de plats cuisinés (restaurant français).
+L'écran est une grille de casiers : en général 6 colonnes de 6 cases. Chaque case contient le nom du plat en majuscules (souvent coupé au début ou à la fin), une ligne de détail plus petite, le poids (ex. 0.60 Kg), le prix (ex. 8.00 €) et, en bas à gauche, le numéro du casier.
+Les noms coupés se complètent souvent grâce aux cases voisines qui contiennent le même plat.
+Voici les plats que la gérante a déjà dans son application : ${JSON.stringify(platsConnus)}.
+Pour chaque case, donne : n (numéro du casier), nom (le nom complet le plus probable, en minuscules avec majuscule au début), detail, prix (nombre en euros), poids (texte, ex. "0,60 kg"), connu (le nom EXACT d'un plat de la liste ci-dessus si c'est clairement le même plat, sinon null), vide (true si la case est vide ou sans plat).
+N'invente rien : si un élément est illisible, mets null.
+Réponds uniquement en JSON : {"casiers":[{"n":1,"nom":"Œufs à la florentine","detail":"végétarien","prix":8,"poids":"0,60 kg","connu":null,"vide":false}]}`;
+      const res = await model.generateContent([prompt, { inlineData: { data, mimeType: head.match(/:(.*?);/)[1] } }]);
+      const json = JSON.parse(res.response.text().replace(/^```json|```$/g, "").trim());
+      return (json.casiers || []).filter(c => c && Number.isFinite(+c.n)).map(c => ({
+        n: +c.n, nom: c.vide ? "" : String(c.nom || "").trim(), detail: c.detail || "", prix: typeof c.prix === "number" ? c.prix : null,
+        poids: c.poids || "", connu: c.connu || null, vide: !!c.vide
+      }));
     }
   };
 }

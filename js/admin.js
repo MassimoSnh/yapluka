@@ -376,6 +376,85 @@ function renderMachineAdmin() {
   $("#pinceauHint").innerHTML = pinceau ? `✋ Touche les casiers pour <b>${nomP}</b>. <a href="#" id="stopPinceau">Terminé</a>` : `Touche un casier pour voir le plat, le marquer <b>vendu</b> ou le vider.`;
   $("#machineAdmin").innerHTML = renderMachine(S, { admin: true, pinceau });
 }
+
+/* ───────── Photo de l'écran du distributeur ───────── */
+const capFirst = t => { t = String(t || "").trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+function trouverPlat(c) {
+  if (c.connu) { const x = S.items.find(i => i.nom === c.connu); if (x) return x; }
+  const lu = norm(`${c.nom} ${c.detail || ""}`).split(" ").filter(w => w.length > 2);
+  if (!lu.length) return null;
+  let best = null, score = 0;
+  for (const i of S.items) {
+    const mots = norm(i.nom).split(" ").filter(w => w.length > 2);
+    if (!mots.length) continue;
+    const communs = mots.filter(m => lu.some(w => w === m || (w.length > 3 && (m.startsWith(w) || w.startsWith(m))))).length;
+    const sc = communs / mots.length + (i.auDistributeur ? .05 : 0);
+    if (sc > score) { score = sc; best = i; }
+  }
+  return score >= .6 ? best : null;
+}
+$("#photoDistrib").onclick = async () => {
+  const btn = $("#photoDistrib"), label = btn.textContent;
+  let src = null;
+  if (store.mode !== "demo") { src = await pickPhoto(2000); if (!src) return; }
+  btn.disabled = true; btn.textContent = "⏳ Lecture de l'écran…";
+  try {
+    const cases = (await store.lireDistributeur(src, S.items.map(i => i.nom))).sort((a, b) => a.n - b.n);
+    if (!cases.some(c => c.nom)) throw new Error("vide");
+    previewDistrib(cases);
+  } catch (err) {
+    console.error(err);
+    toast(err.message === "vide" ? "Aucun plat trouvé. Reprends la photo bien en face de l'écran." : "La lecture n'a pas marché. Réessaie.");
+  } finally { btn.disabled = false; btn.textContent = label; }
+};
+function previewDistrib(cases) {
+  // Regroupe les casiers qui se suivent avec le même plat
+  const groupes = [];
+  for (const c of cases.filter(c => c.nom && !c.vide)) {
+    const g = groupes[groupes.length - 1];
+    if (g && norm(g.nom) === norm(c.nom) && g.prix === c.prix && g.fin === c.n - 1) { g.fin = c.n; g.ns.push(c.n); }
+    else groupes.push({ ...c, debut: c.n, fin: c.n, ns: [c.n], plat: trouverPlat(c) });
+  }
+  const opts = (g) => `<option value="">➕ Nouveau plat : ${esc(capFirst(g.nom))}</option>` +
+    [...S.items].sort((a, b) => (b.auDistributeur - a.auDistributeur) || a.nom.localeCompare(b.nom))
+      .map(i => `<option value="${i.id}" ${g.plat?.id === i.id ? "selected" : ""}>${esc(i.nom)}</option>`).join("");
+  openSheet(`
+    <h2>Ce que j'ai lu sur l'écran</h2>
+    <p class="hint" style="margin:-6px 0 12px">${store.mode === "demo" ? "Mode démo : voici la lecture de ta photo de l'écran. " : ""}Vérifie que chaque plat est le bon, puis touche « Mettre le site à jour ».</p>
+    <ul class="list dist-lu">${groupes.map((g, k) => `
+      <li class="row" data-g="${k}" style="display:block">
+        <p class="dl-cas">${g.debut === g.fin ? `Casier ${g.debut}` : `Casiers ${g.debut} à ${g.fin}`}</p>
+        <select class="dl-plat">${opts(g)}</select>
+        <div class="dl-bas"><small>Lu : ${esc(g.nom)}${g.detail ? " · " + esc(g.detail) : ""}${g.poids ? " · " + esc(g.poids) : ""}</small>
+        <label class="dl-prix"><input type="number" step="0.01" inputmode="decimal" value="${g.prix ?? ""}"> €</label></div>
+      </li>`).join("")}</ul>
+    <button class="btn primary big" id="distGo" style="width:100%;margin-top:14px">✅ Mettre le site à jour</button>
+  `);
+  $("#distGo").onclick = async () => {
+    const cs = {};
+    for (let n = 1; n <= 36; n++) cs[n] = { item: "", vendu: false, maj: Date.now() };
+    try {
+      for (const [k, g] of groupes.entries()) {
+        const li = document.querySelector(`.dist-lu [data-g="${k}"]`);
+        const id = li.querySelector(".dl-plat").value, prix = parseFloat(li.querySelector("input").value);
+        let ref;
+        if (id) {
+          const it = S.items.find(i => i.id === id);
+          const maj = { ...it, auDistributeur: true, ...(Number.isFinite(prix) ? { prix } : {}), ...(g.poids ? { poids: g.poids } : {}) };
+          await store.saveItem(maj); ref = id;
+        } else {
+          const nom = capFirst(g.nom);
+          const existe = S.items.find(i => norm(i.nom) === norm(nom));
+          if (!existe) await store.saveItem({ nom, description: capFirst(g.detail), prix: Number.isFinite(prix) ? prix : 0, poids: g.poids || "", categorie: "plats", tags: [], image: "", dispo: true, duJour: false, surCarte: true, auDistributeur: true, aVerifier: true, ordre: Date.now() });
+          ref = existe ? existe.id : nom;
+        }
+        g.ns.forEach(n => cs[n] = { item: ref, vendu: false, maj: Date.now() });
+      }
+      await store.saveSettings({ casiers: cs, majDistributeur: Date.now() });
+      closeSheet(); toast("Distributeur à jour sur le site ✓");
+    } catch (e) { console.error(e); toast("⚠️ Oups, pas enregistré. Vérifie la connexion."); }
+  };
+}
 const casiers = () => ({ ...(S.settings.casiers || {}) });
 function setCasier(n, val, msg) {
   const cs = casiers(); cs[n] = { ...(cs[n] || {}), ...val, maj: Date.now() };
@@ -447,7 +526,7 @@ function openFormule(f) {
   });
 }
 /* ───────── Import depuis une liste (photo → texte copié) ───────── */
-const norm = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (t) => String(t).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 function parseListe(txt) {
   return txt.split(/\n+/).map(l => l.replace(/^[\s\-–•*·>]+/, "").trim()).filter(Boolean).map(l => {
     let m = l.match(/^(.*?)[\s.…:=_\-–]*(\d{1,3})\s*€\s*(\d{2})\s*$/i)      // 9€80
