@@ -605,8 +605,8 @@ function renderSemaine() {
   if (!semaine) return;
   $("#semaine").innerHTML = semaine.map((j, i) => `
     <div class="sem-day"><h3>${j.jour}<button class="btn small" data-semjour="${i}">⭐ En plats du jour</button></h3>
-      <ul>${j.plats.map(p => `<li><span>${TYPE_EMOJI[p.t] || ""} ${esc(p.n)}</span><small>${p.r.includes("vege") ? "🌱" : ""}${p.r.includes("sansGluten") ? "🌾" : ""}${p.r.includes("sansPorc") ? "🐷✕" : ""}</small></li>`).join("")}</ul>
-    </div>`).join("") + `<p class="hint">🌱 végé · 🌾 sans gluten · 🐷✕ sans porc. Rappuie sur « Proposer ma semaine » pour une autre combinaison.</p>`;
+      <ul>${j.plats.map(p => `<li><span>${TYPE_EMOJI[p.t] || ""} ${esc(p.n)}</span><small>${p.r.includes("vege") ? "🌱" : ""}${p.r.includes("sansPorc") ? "🐷✕" : ""}</small></li>`).join("")}</ul>
+    </div>`).join("") + `<p class="hint">🌱 végé · 🐷✕ sans porc. Rappuie sur « Proposer ma semaine » pour une autre combinaison.</p>`;
 }
 $("#genSemaine").onclick = () => { semaine = proposerSemaine(parseInt($("#nbJour").value), saisonActuelle()); renderSemaine(); $("#genSemaine").textContent = "🔄 Autre proposition"; };
 const PRIX_DEF = 9.9;

@@ -66,3 +66,5 @@
   .c-nom { margin-top: 13px; font-size: 9px; -webkit-line-clamp: 4; line-height: 1.1; }
   .c-num { font-size: 9px; }
 }
+
+.f-surplace { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #F4EA5A; color: #161412; font-weight: 700; font-size: .95em; }

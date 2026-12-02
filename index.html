@@ -7,14 +7,14 @@
   <meta name="description" content="Yapluka à Saint-André-les-Vergers (Troyes) : plats cuisinés maison, salades, sandwichs, viennoiseries, distributeur 24h/24 et traiteur pour les entreprises.">
   <meta name="theme-color" content="#F2F1EF">
   <meta property="og:title" content="Yapluka — La solution repas !">
-  <meta property="og:description" content="Plats du jour, distributeur 24h/24 et traiteur pour entreprises à Troyes.">
+  <meta property="og:description" content="Plats cuisinés en Click &amp; Collect, distributeur 24h/24 et traiteur pour entreprises à Troyes.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23B0161E'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23FBF6EE' font-family='Arial Black,Arial' font-weight='900'>Y</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1796207498">
-  <link rel="stylesheet" href="css/machine.css?v=1796207498">
+  <link rel="stylesheet" href="css/style.css?v=1796236574">
+  <link rel="stylesheet" href="css/machine.css?v=1796236574">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Restaurant","name":"Yapluka","servesCuisine":"Française, fait maison","priceRange":"€","telephone":"+33325780286","email":"yapluka.troyes@gmail.com",
    "address":{"@type":"PostalAddress","streetAddress":"96 avenue d'Echenilly","postalCode":"10120","addressLocality":"Saint-André-les-Vergers","addressCountry":"FR"},
@@ -30,8 +30,7 @@
     <img src="img/logo.png" alt="Yapluka, la solution repas !" class="logo-img">
   </a>
   <nav class="nav-links" id="navLinks">
-    <a href="#jour">Aujourd'hui</a>
-    <a href="#carte">La carte</a>
+    <a href="#commander">Nos plats</a>
     <a href="#distributeur">Distributeur</a>
     <a href="#traiteur">Traiteur</a>
     <a href="traiteur.html">Carte week-end</a>
@@ -54,7 +53,7 @@
       <p class="hero-intro reveal" id="heroIntro"></p>
       <div class="hero-cta reveal">
         <a href="#" class="btn btn-accent cc-link" target="_blank" rel="noopener">🛍️ Commander en Click & Collect</a>
-        <a href="#jour" class="btn btn-ghost">Voir les plats du jour</a>
+        <a href="#distributeur" class="btn btn-ghost">Le distributeur 24h/24</a>
       </div>
     </div>
     <div class="hero-visual" id="heroVisual">
@@ -77,12 +76,6 @@
           <circle cx="140" cy="215" r="5" fill="#FBF6EE"/>
         </svg>
       </div>
-      <aside class="ardoise" id="ardoise">
-        <p class="ardoise-date" id="ardoiseDate"></p>
-        <h2>Les plats du jour</h2>
-        <ul id="ardoiseList"><li class="skeleton"></li><li class="skeleton"></li></ul>
-        <a href="#jour" class="ardoise-link">Tout voir ↓</a>
-      </aside>
       <span class="sticker sticker-1">La solution repas !</span>
       <span class="sticker sticker-2">Distributeur 24h/24</span>
     </div>
@@ -94,14 +87,13 @@
     <span>Plats cuisinés</span><span>•••</span><span>Snacking</span><span>•••</span><span>Pain & café</span><span>•••</span><span>Distributeur 24h/24</span><span>•••</span><span>Click & Collect</span><span>•••</span><span>Traiteur entreprises</span><span>•••</span>
   </div></div>
 
-  <!-- AUJOURD'HUI -->
-  <section class="section" id="jour">
+  <!-- NOS PLATS : tout est sur le Click & Collect -->
+  <section class="section" id="commander">
     <div class="section-head reveal">
-      <p class="eyebrow">Magasin, distributeur et Click & Collect</p>
-      <h2><mark>Plats cuisinés du jour</mark></h2>
-      <p class="lead">Ce <span id="jourNom">jour</span>, jusqu'à épuisement.</p>
+      <p class="eyebrow">Plats cuisinés, snacking, pain & café</p>
+      <h2><mark>Tous nos plats sont sur le Click & Collect</mark></h2>
+      <p class="lead">La carte du jour, avec les prix, est en ligne. Choisissez, payez et récupérez sans attendre.</p>
     </div>
-    <div class="jour-grid" id="jourGrid"></div>
     <div class="cc-band reveal">
       <div>
         <h3>Click & Collect</h3>
@@ -147,18 +139,6 @@
     </div>
   </section>
 
-  <!-- LA CARTE -->
-  <section class="section" id="carte">
-    <div class="section-head reveal">
-      <p class="eyebrow">La carte</p>
-      <h2>Tout ce qu'on prépare.</h2>
-      <p class="lead">Les prix sont à jour : on les modifie au jour le jour.</p>
-    </div>
-    <div class="tabs" id="tabs" role="tablist"></div>
-    <div class="carte-grid" id="carteGrid"></div>
-    <p class="allergenes-note reveal">Les allergènes sont indiqués sous chaque plat. Une question ? Demandez-nous en boutique ou au téléphone.</p>
-  </section>
-
   <!-- DISTRIBUTEUR -->
   <section class="section dark" id="distributeur">
     <div class="distrib">
@@ -166,13 +146,14 @@
         <p class="eyebrow">Le distributeur</p>
         <h2>Ouvert quand on est fermés.</h2>
         <p class="lead" id="distribTexte"></p>
+        <p class="sur-place"><b>Achat sur place uniquement.</b> Les plats du distributeur se paient directement à la machine, pas sur le site. Ici, vous voyez simplement ce qu'il reste.</p>
         <p class="maj"><i class="pulse"></i><span id="distribMaj">Mis à jour aujourd'hui</span></p>
         <p class="adresse-mini" id="distribAdresse"></p>
       </div>
       <div class="m-wrap reveal">
         <div id="machine"></div>
         <div class="m-legende"><span><i style="background:#E6E8EA"></i>Disponible</span><span><i style="background:#999"></i>Vendu</span><span><i style="background:repeating-linear-gradient(135deg,#e9ebec 0 3px,#d5d7d9 3px 6px)"></i>Vide</span></div>
-        <p class="m-tip">👆 Touchez un casier pour voir le plat</p>
+        <p class="m-tip">👆 Touchez un casier pour voir le plat · achat sur place, à la machine</p>
       </div>
     </div>
     <div class="howto">
@@ -274,6 +255,6 @@
   <a id="barIti" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Itinéraire</a>
 </nav>
 
-<script type="module" src="js/site.js?v=1796207498"></script>
+<script type="module" src="js/site.js?v=1796236574"></script>
 </body>
 </html>

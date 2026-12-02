@@ -9,7 +9,6 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const JS_DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 
 let state = null;
-let activeCat = "tout";
 
 /* ───────── Rendu ───────── */
 const cats = () => (state.settings.categories?.length ? state.settings.categories : CATEGORIES);
@@ -55,7 +54,7 @@ function renderSettings(s) {
   const mf = $("#mapFrame");
   const src = `https://maps.google.com/maps?q=${q}&z=15&output=embed`;
   if (mf.src !== src) mf.src = src;
-  document.querySelectorAll(".cc-link").forEach(a => a.href = s.clickCollectUrl || "#jour");
+  document.querySelectorAll(".cc-link").forEach(a => a.href = s.clickCollectUrl || "#commander");
   $("#barTel").href = tel; $("#barIti").href = $("#itiBtn").href;
   $("#igLink").href = s.instagram; $("#fbLink").href = s.facebook; $("#mailLink").href = "mailto:" + s.email;
   $("#footerSociete").textContent = `© ${new Date().getFullYear()} ${s.nom} · ${s.societe || ""}`;
@@ -85,52 +84,6 @@ function updateStatus() {
   else txt = "Fermé · distributeur 24h/24";
   pill.className = "status " + (open ? "open" : "closed");
   pill.querySelector("span").textContent = txt;
-}
-
-function renderJour(items) {
-  const now = new Date();
-  $("#ardoiseDate").textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-  $("#jourNom").textContent = JS_DAYS[now.getDay()].toLowerCase();
-  const jour = items.filter(i => i.duJour && i.surCarte !== false).sort(byOrder);
-  $("#ardoiseList").innerHTML = jour.length
-    ? jour.slice(0, 4).map(i => `<li class="${i.dispo === false ? "out" : ""}"><span>${esc(i.nom)}</span><b>${euro(i.prix)}</b></li>`).join("")
-    : `<li><span>Découvrez notre carte</span><b>↓</b></li>`;
-  $("#jourGrid").innerHTML = jour.length ? jour.map((i, k) => `
-    <article class="jour-card reveal" style="--d:${k * 0.08}s">
-      ${media(i)}
-      <span class="price">${euro(i.prix)}</span>
-      <div class="body"><h3>${esc(i.nom)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${tags(i)}${allerg(i)}</div>
-    </article>`).join("") : `<div class="empty">Les plats du jour arrivent très vite. En attendant, jetez un œil à la carte !</div>`;
-}
-
-function renderTabs(items) {
-  const used = cats().filter(c => items.some(i => i.categorie === c.id && i.surCarte !== false));
-  if (activeCat !== "tout" && !used.find(c => c.id === activeCat)) activeCat = "tout";
-  $("#tabs").innerHTML = [`<button class="tab ${activeCat === "tout" ? "active" : ""}" data-cat="tout">Tout</button>`,
-    ...used.map(c => `<button class="tab ${activeCat === c.id ? "active" : ""}" data-cat="${c.id}">${esc(c.nom)}</button>`)].join("");
-}
-
-function renderCarte(items, animate = false) {
-  const list = items.filter(i => i.surCarte !== false);
-  const groups = cats().map(c => ({ c, its: list.filter(i => i.categorie === c.id).sort(byOrder) }))
-    .filter(g => g.its.length && (activeCat === "tout" || g.c.id === activeCat));
-  const others = list.filter(i => !cats().find(c => c.id === i.categorie));
-  if (others.length && activeCat === "tout") groups.push({ c: { nom: "Autres" }, its: others });
-  $("#carteGrid").innerHTML = groups.map(g => `
-    ${activeCat === "tout" ? `<h3 class="cat-title">${esc(g.c.nom)}</h3>` : ""}
-    ${g.its.map(i => `
-      <article class="item ${i.dispo === false ? "out" : ""}">
-        ${media(i)}
-        <div>
-          <div class="item-top"><h3>${esc(i.nom)}</h3><span class="price">${euro(i.prix)}</span></div>
-          ${i.description ? `<p>${esc(i.description)}</p>` : ""}${tags(i)}${allerg(i)}
-        </div>
-      </article>`).join("")}`).join("") || `<div class="empty">La carte arrive bientôt.</div>`;
-  if (animate && !reduceMotion) {
-    $$("#carteGrid .item").forEach((el, k) => el.animate(
-      [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
-      { duration: 500, delay: Math.min(k, 10) * 35, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }));
-  }
 }
 
 function renderDistrib() {
@@ -169,9 +122,6 @@ function render(s) {
   const first = !state;
   state = s;
   renderSettings(s.settings);
-  renderJour(s.items);
-  renderTabs(s.items);
-  renderCarte(s.items);
   renderDistrib();
   renderTraiteur(s.traiteur);
   observeReveals();
@@ -205,7 +155,7 @@ function setupScroll() {
       // Hero : l'assiette tourne doucement, l'ardoise remonte un peu plus vite (parallaxe léger)
       if (y < vh * 1.2) {
         plate.style.transform = `rotate(${y * 0.04}deg) translateY(${y * 0.08}px)`;
-        ardoise.style.transform = `translateY(${-y * 0.12}px)`;
+        ardoise && (ardoise.style.transform = `translateY(${-y * 0.12}px)`);
         stickers[0] && (stickers[0].style.transform = `rotate(6deg) translateY(${-y * 0.2}px)`);
         stickers[1] && (stickers[1].style.transform = `rotate(-5deg) translateY(${-y * 0.06}px)`);
       }
@@ -235,13 +185,6 @@ function setupScroll() {
 }
 
 /* ───────── Interactions ───────── */
-$("#tabs").addEventListener("click", e => {
-  const b = e.target.closest(".tab"); if (!b) return;
-  activeCat = b.dataset.cat;
-  renderTabs(state.items); renderCarte(state.items, true);
-  const top = $("#carte").getBoundingClientRect().top + scrollY + 60;
-  if (scrollY > top + 200) scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
-});
 
 // La barre du bas se cache pendant la saisie du formulaire (clavier ouvert)
 const bar = $(".bottombar");

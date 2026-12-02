@@ -396,3 +396,9 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
 .nav { transition: padding .3s var(--ease), margin .3s var(--ease), background .3s, box-shadow .3s; }
 .nav.scrolled { margin-bottom: 18px; }
 @media (max-width: 760px) { .nav.scrolled { margin-bottom: 12px; } }
+
+/* Distributeur : achat sur place uniquement */
+.sur-place { margin-top: 22px; padding: 14px 18px; border-radius: 14px; background: var(--mustard); color: var(--ink, #161412); font-weight: 500; line-height: 1.4; }
+.sur-place b { display: block; font-family: "Oswald", sans-serif; text-transform: uppercase; font-size: 1.15em; letter-spacing: .02em; }
+#commander .section-head h2 { line-height: 1.22; }
+#commander .section-head h2 mark { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
