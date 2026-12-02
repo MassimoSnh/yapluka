@@ -43,3 +43,4 @@
 .basket[hidden] { display: none; }
 .t-cc { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
 .t-cc a { color: var(--tomato); font-weight: 700; }
+#adresseWrap[hidden] { display: none; }
