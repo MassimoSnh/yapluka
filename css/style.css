@@ -440,3 +440,6 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
 .avis-card figcaption { font-weight: 700; color: #333; }
 .avis-card figcaption span { font-weight: 500; color: #888; }
 .avis-plus { margin-top: 10px; }
+/* Titres avec surlignage jaune sur plusieurs lignes : on laisse de la place pour qu'ils ne se chevauchent pas */
+.section-head h2, .pin-title { line-height: 1.22; }
+.section-head h2 mark, .pin-title mark, h2 mark { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
