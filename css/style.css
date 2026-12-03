@@ -443,3 +443,6 @@ mark { background: linear-gradient(transparent 8%, var(--mustard) 8%, var(--must
 /* Titres avec surlignage jaune sur plusieurs lignes : on laisse de la place pour qu'ils ne se chevauchent pas */
 .section-head h2, .pin-title { line-height: 1.22; }
 .section-head h2 mark, .pin-title mark, h2 mark { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Un mot surligné ne se coupe jamais en deux lignes */
+.section-head h2 mark { white-space: nowrap; }
+#commander .section-head h2 mark { white-space: normal; }
