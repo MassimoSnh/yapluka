@@ -55,7 +55,7 @@ export const DEFAULT_SETTINGS = {
   slogan: "La solution repas, faite maison.",
   intro: "Plats cuisinés du jour, snacking, pain et café à Saint-André-les-Vergers. En magasin dès 6h, au distributeur 24h/24, en Click & Collect, ou en livraison.",
   annonce: { actif: false, texte: "" },
-  telephone: "03 25 78 02 86",
+  telephone: "06 82 77 33 18",
   email: "yapluka.troyes@gmail.com",
   adresse: "96 avenue d'Echenilly",
   ville: "10120 Saint-André-les-Vergers",
